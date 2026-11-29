@@ -143,6 +143,18 @@ test "payment verbs recognize explicit every-day and every-week schedules" {
 }
 
 ///|
+test "monthly label does not hide hourly payments or block hourly reports" {
+  for
+    quote in [
+      "USD 20/month billed hourly", "USD 20/month charged every hour", "USD 20/月按小时计费",
+      "USD 20/月每小时扣款", "USD 20/hr (monthly plan)",
+    ] {
+    assert_true(norm_reason(quote).contains("不支持该付款周期"))
+  }
+  assert_eq(norm_cents("USD 20/month (hourly reports)"), 2000)
+}
+
+///|
 test "normalize decimal rounding" {
   assert_eq(norm_cents("$8.33/月"), 833)
   assert_eq(norm_cents("$8.335/月"), 834)

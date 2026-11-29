@@ -548,13 +548,17 @@ fn has_unsupported_billing_word(text : String) -> Bool {
 fn has_unsupported_billing(s : String) -> Bool {
   let text = billing_text(s)
   if has_unsupported_billing_word(text) ||
-    has_period_unit(text, ["day", "days", "week", "weeks", "wk", "wks"]) {
+    has_period_unit(text, [
+      "hour", "hours", "hr", "hrs", "day", "days", "week", "weeks", "wk", "wks",
+    ]) {
     return true
   }
   if ["billed ", "charged ", "paid "]
     .iter()
     .any(verb => {
-      ["every day", "every week", "every other week", "every two weeks"]
+      [
+        "every hour", "every day", "every week", "every other week", "every two weeks",
+      ]
       .iter()
       .any(interval => text.contains(verb + interval))
     }) {
@@ -569,7 +573,8 @@ fn has_unsupported_billing(s : String) -> Bool {
     "/半年", "billed weekly", "charged weekly", "paid weekly", "weekly billing",
     "billed daily", "charged daily", "paid daily", "daily billing", "周付", "日付",
     "每周扣款", "每周支付", "每日扣款", "每日支付", "每天扣款",
-    "每天支付", "每两周扣款", "每两周支付",
+    "每天支付", "每两周扣款", "每两周支付", "billed hourly", "charged hourly",
+    "paid hourly", "hourly billing", "按小时计费", "每小时扣款", "每小时支付",
   ]
   .iter()
   .any(marker => text.contains(marker))

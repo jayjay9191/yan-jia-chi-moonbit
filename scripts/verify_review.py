@@ -131,6 +131,11 @@ def main():
     labelled = run("budget", "1", "USD 20/month (weekly reports)", "USD 240/year")
     assert "报价 A 首次扣款 20.00，12 个月 240.00" in labelled
     print("PASS weekly payments are refused without rejecting a monthly plan with weekly reports")
+    refused = run("budget", "1", "USD 20/month charged every hour", "USD 240/year")
+    assert "不支持该付款周期" in refused and "首次扣款" not in refused
+    labelled = run("budget", "1", "USD 20/month (hourly reports)", "USD 240/year")
+    assert "报价 A 首次扣款 20.00，12 个月 240.00" in labelled
+    print("PASS hourly payments are refused without rejecting a monthly plan with hourly reports")
     assert "用法" in run("help")
     tana = run("trajectory", "Tana")
     assert "-21%" in tana and "降价" in tana
