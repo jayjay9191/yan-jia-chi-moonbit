@@ -1,7 +1,7 @@
 """Independently check quote identity and signed price deltas against public observations."""
 import argparse
 from decimal import Decimal
-from itertools import product
+from itertools import permutations, product
 import json
 from pathlib import Path
 import subprocess
@@ -100,8 +100,8 @@ def verify_token_windows(full=False):
              rate(long_input, 32000, 200000, 0, None, 400, 1600),
              rate(short, 0, 32000, 0, 200, 200, 800)]
     command = "estimate-token-windows"
-    cases = [(31000, 100), (31000, 300), (33000, 1000),
-             (31999, 199), (31999, 200), (32000, 199), (199999, 300)]
+    cases = [(31000, 100), (31000, 300), (33000, 1000)]
+    cases.extend(product((31999, 32000, 32001, 199999), (199, 200, 201)))
 
     def independent(inputs, outputs):
         if inputs >= 32000:
@@ -110,14 +110,14 @@ def verify_token_windows(full=False):
             return long_output, inputs * 300 + outputs * 1400
         return short, inputs * 200 + outputs * 800
 
-    for ordering in (rates, list(reversed(rates))):
+    expected = [independent(i, o) for i, o in cases]
+    assert 1000 * sum(cost for _, cost in expected[:3]) == 30_800_000_000
+    for ordering in permutations(rates):
         result = estimate(ordering, [group(i, o, 1000) for i, o in cases], command=command)
-        expected = [independent(i, o) for i, o in cases]
         assert result["source"] == source
         assert [(line["tier"], int(line["cost_millionths_minor"]))
                 for line in result["lines"]] == [(tier, 1000 * cost) for tier, cost in expected]
         assert int(result["cost_millionths_minor"]) == 1000 * sum(cost for _, cost in expected)
-        assert 1000 * sum(cost for _, cost in expected[:3]) == 30_800_000_000
     assert "overlap" in estimate([dict(rates[0], min_output_tokens="199"), *rates[1:]],
                                  [], ok=False, command=command)
     assert "nonempty" in estimate([dict(rates[2], max_output_tokens="0")],
@@ -125,7 +125,7 @@ def verify_token_windows(full=False):
     assert "no token rate" in estimate(rates, [group(1, 0, 1), group(200000, 1, 1)],
                                        ok=False, command=command)
     print("PASS GLM-4.7 input/output rate card: CNY 308 for the three workload groups; "
-          "configured boundaries, reordered windows, overlap and coverage gap verified")
+          "12 boundary workloads in all six rate orders, overlap and coverage gap verified")
 
 
     cache_command = "estimate-token-cache"
@@ -295,6 +295,14 @@ def verify_optional_observation_fields(rows):
         repeated = json.dumps(masked).replace('"unit": null', '"unit": null, "unit": "Seat"', 1)
         assert "duplicate" in run_json(command, before, repeated, ok=False, target=target).lower()
     print("PASS optional observation nulls match omitted keys on Native and JavaScript")
+    matched = next(case for case in rows if case["before"]["plan"] == "Basic" and
+                   case["before"]["amount_minor"] is not None)
+    before = matched["before"]
+    second = dict(before, capture=" " + before["capture"] + " ", amount_minor=before["amount_minor"] + 1)
+    result = compare(before, second)
+    assert result["status"] == "evidence-gap" and result.get("delta_minor") is None
+    assert "independent_capture" in result["reasons"]
+    print("PASS padding a recorded capture ID cannot turn it into independent price evidence")
 
 
 def main():

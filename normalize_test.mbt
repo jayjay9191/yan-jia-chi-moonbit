@@ -132,6 +132,17 @@ test "quoted monthly rates do not override shorter payment schedules" {
 }
 
 ///|
+test "payment verbs recognize explicit every-day and every-week schedules" {
+  for
+    quote in [
+      "USD 20/month billed every week", "USD 20/month paid every day", "USD 20/month charged every other week",
+    ] {
+    assert_true(norm_reason(quote).contains("不支持该付款周期"))
+  }
+  assert_eq(norm_cents("USD 20/month (reports every week)"), 2000)
+}
+
+///|
 test "normalize decimal rounding" {
   assert_eq(norm_cents("$8.33/月"), 833)
   assert_eq(norm_cents("$8.335/月"), 834)

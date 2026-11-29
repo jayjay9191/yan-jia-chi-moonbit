@@ -134,7 +134,8 @@ pub fn compare_quote_observations(
       missing.push(name)
     }
   }
-  if before.capture != "" && before.capture == after.capture {
+  let before_capture = before.capture.trim()
+  if !before_capture.is_empty() && before_capture == after.capture.trim() {
     missing.push("independent_capture")
   }
   if before.observed_on != "" &&
