@@ -4,6 +4,7 @@ from decimal import Decimal
 from itertools import permutations, product
 import json
 from pathlib import Path
+from random import Random
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,12 +206,7 @@ def verify_token_windows(full=False):
         print(f"PASS {len(generated)} synthetic rate-boundary and cache workloads against integer arithmetic")
 
 
-def verify_staggered_windows():
-    # A wide low-output window remains eligible after many later short windows expire.
-    limit = 2**63 - 1
-    bounds = [(0, None, 0, 1), (limit, None, 1, None)]
-    for start in range(0, 1200, 100):
-        bounds += [(start, start + 70, 1, 8), (start + 10, start + 90, 8, None)]
+def synthetic_windows(bounds):
     quote = dict(capture="staggered-oracle", observed_on="2026-11-25",
                  source="https://example.com/pricing", product="test-api",
                  plan="window-index", currency="CNY", billing="Usage", scope="test")
@@ -225,6 +221,16 @@ def verify_staggered_windows():
         if high is not None:
             row["max_output_tokens"] = str(high)
         rates.append(row)
+    return rates
+
+
+def verify_staggered_windows():
+    # A wide low-output window remains eligible after many later short windows expire.
+    limit = 2**63 - 1
+    bounds = [(0, None, 0, 1), (limit, None, 1, None)]
+    for start in range(0, 1200, 100):
+        bounds += [(start, start + 70, 1, 8), (start + 10, start + 90, 8, None)]
+    rates = synthetic_windows(bounds)
     samples = [(limit, 0), (limit, 1), (limit - 1, 0)]
     for start in range(0, 1200, 100):
         samples.extend((start + i, o) for i, o in ((0, 1), (10, 8), (69, 7), (89, 8), (90, 0)))
@@ -245,6 +251,47 @@ def verify_staggered_windows():
     assert "no token rate" in estimate(rates, [usage[0], group(70, 1, 1)], ok=False,
                                        command="estimate-token-windows")
     print(f"PASS {len(samples)} staggered window requests match a linear integer oracle up to Int64 max")
+
+
+def verify_window_geometry(count=28, target=None):
+    rng = Random(20261129)
+    command = "estimate-token-windows"
+    overlaps = 0
+
+    def below(value, limit):
+        return limit is None or value < limit
+
+    for case in range(count):
+        if case % 2:
+            bounds = []
+            for _ in range(rng.randint(2, 8)):
+                left, low = rng.randrange(12), rng.randrange(16)
+                right = None if rng.randrange(8) == 0 else left + rng.randint(1, 5)
+                high = None if rng.randrange(8) == 0 else low + rng.randint(1, 5)
+                bounds.append((left, right, low, high))
+        else:
+            # Touching endpoints in both directions and an unbounded top tier.
+            cut = rng.randint(1, 10)
+            bounds = [(a, b, low, high) for a, b in ((0, cut), (cut, 2 * cut), (2 * cut, None))
+                      for low, high in ((0, cut), (cut, 2 * cut), (2 * cut, None))]
+        rates = synthetic_windows(bounds)
+        rng.shuffle(rates)
+        # Pairwise rectangle intersection is independent of the sweep.
+        conflict = any(below(a, d) and below(c, b) and below(lo, max_y) and below(min_y, hi)
+                       for i, (a, b, lo, hi) in enumerate(bounds)
+                       for c, d, min_y, max_y in bounds[:i])
+        if conflict:
+            overlaps += 1
+            assert "overlap" in estimate(rates, [], ok=False, command=command, target=target)
+            continue
+        usage = [group(x, y, 2) for x, _, y, _ in bounds]
+        estimate_result = estimate(rates, usage, command=command, target=target)
+        expected = [2 * (x * (i + 1) + y * (2 * i + 1)) for i, (x, _, y, _) in enumerate(bounds)]
+        assert [row["tier"] for row in estimate_result["lines"]] == [f"window-{i}" for i in range(len(bounds))]
+        assert [int(row["cost_millionths_minor"]) for row in estimate_result["lines"]] == expected
+        assert int(estimate_result["cost_millionths_minor"]) == sum(expected)
+    assert 0 < overlaps < count
+    print(f"PASS {count} generated window schedules against pairwise geometry ({overlaps} rejected)")
 
 
 def verify_precise_token_rates(check_js=False):
@@ -400,6 +447,7 @@ def main():
     verify_token_cost(rows)
     verify_token_windows(full=True)
     verify_staggered_windows()
+    verify_window_geometry()
     verify_precise_token_rates(check_js=True)
 
 

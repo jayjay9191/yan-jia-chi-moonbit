@@ -101,6 +101,21 @@ test "token rate rectangles separate both lengths and expose overlaps and gaps" 
   let actual = estimate_token_window_cost([longer, short], rows)
   assert_eq(actual.lines.map(row => row.tier), ["short", "long-output"])
   assert_eq(actual.cost_millionths_minor, "939200")
+  let following = {
+    ..short,
+    min_input_tokens: 32000L,
+    max_input_tokens: None,
+    input: { ..short.input, tier: "following", },
+    output: { ..short.output, tier: "following", },
+  }
+  let adjoining = estimate_token_window_cost([following, longer, short], [
+    { ..rows[0], input_tokens: 31999L, },
+    { ..rows[0], input_tokens: 32000L, },
+    { ..rows[0], input_tokens: 9223372036854775807L, },
+  ])
+  assert_eq(adjoining.lines.map(row => row.tier), [
+    "short", "following", "following",
+  ])
   assert_true(
     try {
       ignore(
@@ -124,6 +139,65 @@ test "token rate rectangles separate both lengths and expose overlaps and gaps" 
       false
     } catch {
       InvalidObservation(message) => message.contains("no token rate")
+    },
+  )
+}
+
+///|
+test "a padded tier label cannot duplicate a different band or rectangle" {
+  let quote : QuoteObservation = {
+    capture: "padded-label",
+    observed_on: "2026-11-25",
+    source: "https://example.com/pricing",
+    product: "test-api",
+    plan: "test-model",
+    currency: "CNY",
+    unit: Some(MillionInputTokens),
+    billing: Some(Usage),
+    tier: "plain",
+    scope: "standard",
+    amount_minor: Some(100L),
+  }
+  let output = { ..quote, unit: Some(MillionOutputTokens), }
+  let input2 = { ..quote, tier: " plain ", }
+  let output2 = { ..output, tier: " plain ", }
+  assert_true(
+    try {
+      ignore(
+        estimate_token_cost(
+          [
+            { min_input_tokens: 0L, input: quote, output, },
+            { min_input_tokens: 100L, input: input2, output: output2, },
+          ],
+          [],
+        ),
+      )
+      false
+    } catch {
+      InvalidObservation(message) => message.contains("unique labels")
+    },
+  )
+  let short : TokenRateWindow = {
+    min_input_tokens: 0L,
+    max_input_tokens: Some(100L),
+    min_output_tokens: 0L,
+    max_output_tokens: None,
+    input: quote,
+    output,
+  }
+  let long = {
+    ..short,
+    min_input_tokens: 100L,
+    max_input_tokens: None,
+    input: input2,
+    output: output2,
+  }
+  assert_true(
+    try {
+      ignore(estimate_token_window_cost([long, short], []))
+      false
+    } catch {
+      InvalidObservation(message) => message.contains("unique labels")
     },
   )
 }

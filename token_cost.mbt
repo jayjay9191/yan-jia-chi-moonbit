@@ -86,9 +86,10 @@ fn validate_token_rate(
       "token rate evidence must share a complete capture and scope",
     )
   }
-  if input.tier.trim().is_empty() ||
+  let identity = input.tier.trim().to_owned()
+  if identity.is_empty() ||
     input.tier != output.tier ||
-    labels.contains(input.tier) {
+    labels.contains(identity) {
     raise InvalidObservation("token tiers require matching unique labels")
   }
   guard input.unit is Some(MillionInputTokens) &&
@@ -99,7 +100,7 @@ fn validate_token_rate(
     output.amount_minor is Some(out_minor) else {
     raise InvalidObservation("token tiers require both input and output prices")
   }
-  labels[input.tier] = true
+  labels[identity] = true
   {
     label: input.tier,
     input_minor: @bigint.BigInt::from_int64(in_minor),
@@ -180,8 +181,7 @@ fn validate_window_schedule(
   let first = first_window.input
   let labels : Map[String, Bool] = Map([])
   let rates : Array[TokenRate] = []
-  for i in 0..<windows.length() {
-    let tier = windows[i]
+  for tier in windows {
     if tier.min_input_tokens < 0L ||
       tier.min_output_tokens < 0L ||
       !below_token_limit(tier.min_input_tokens, tier.max_input_tokens) ||
@@ -190,25 +190,63 @@ fn validate_window_schedule(
         "token windows require nonnegative, nonempty intervals",
       )
     }
-    // ponytail: pairwise checks are for small published rate cards; index large schedules if needed.
-    for j in 0..<i {
-      let other = windows[j]
-      if below_token_limit(tier.min_input_tokens, other.max_input_tokens) &&
-        below_token_limit(other.min_input_tokens, tier.max_input_tokens) &&
-        below_token_limit(tier.min_output_tokens, other.max_output_tokens) &&
-        below_token_limit(other.min_output_tokens, tier.max_output_tokens) {
-        raise InvalidObservation("token rate windows overlap")
-      }
-    }
     rates.push(validate_token_rate(first, tier.input, tier.output, labels))
   }
+  reject_overlapping_windows(windows)
   (first, rates)
+}
+
+///|
+// Sweep along input lengths. Ending events precede starting events at the
+// same coordinate. Active output intervals are disjoint, so the predecessor
+// and successor of a new output start are sufficient to detect an overlap.
+fn reject_overlapping_windows(
+  windows : Array[TokenRateWindow],
+) -> Unit raise QuoteObservationError {
+  let events : Array[(Int64, Int32, Int32)] = []
+  for i, tier in windows {
+    events.push((tier.min_input_tokens, 1, i))
+    if tier.max_input_tokens is Some(end) {
+      events.push((end, 0, i))
+    }
+  }
+  events.sort()
+  let active : @sorted_map.SortedMap[Int64, Int64?] = @sorted_map.from_array([])
+  for (_, event, index) in events {
+    let tier = windows[index]
+    let start = tier.min_output_tokens
+    if event == 0 {
+      active.remove(start)
+    } else {
+      if (
+          active.last_le(start) is Some((_, end)) &&
+          below_token_limit(start, end)
+        ) ||
+        (
+          active.first_gt(start) is Some((next, _)) &&
+          below_token_limit(next, tier.max_output_tokens)
+        ) {
+        raise InvalidObservation("token rate windows overlap")
+      }
+      active[start] = tier.max_output_tokens
+    }
+  }
 }
 
 ///|
 priv struct TokenWindowIndex {
   order : Array[Int32]
   max_input : Array[Int64?]
+  min_output : Array[Int64]
+  max_output : Array[Int64?]
+}
+
+///|
+fn max_token_limit(a : Int64?, b : Int64?) -> Int64? {
+  match (a, b) {
+    (Some(a), Some(b)) => Some(a.max(b))
+    _ => None
+  }
 }
 
 ///|
@@ -226,16 +264,22 @@ fn build_token_window_index(
     leaves *= 2
   }
   let max_input = Array::make(2 * leaves, Some(0L))
+  let min_output = Array::make(2 * leaves, 9223372036854775807L)
+  let max_output = Array::make(2 * leaves, Some(0L))
   for i, window in order {
-    max_input[leaves + i] = windows[window].max_input_tokens
+    let tier = windows[window]
+    max_input[leaves + i] = tier.max_input_tokens
+    min_output[leaves + i] = tier.min_output_tokens
+    max_output[leaves + i] = tier.max_output_tokens
   }
   for node = leaves - 1; node > 0; node = node - 1 {
-    max_input[node] = match (max_input[node * 2], max_input[node * 2 + 1]) {
-      (Some(a), Some(b)) => Some(a.max(b))
-      _ => None
-    }
+    let left = node * 2
+    let right = left + 1
+    max_input[node] = max_token_limit(max_input[left], max_input[right])
+    min_output[node] = min_output[left].min(min_output[right])
+    max_output[node] = max_token_limit(max_output[left], max_output[right])
   }
-  { order, max_input, }
+  { order, max_input, min_output, max_output, }
 }
 
 ///|
@@ -247,18 +291,13 @@ fn find_token_window(
   fn search(node : Int32, left : Int32, right : Int32) -> Int32? {
     if left >= index.order.length() ||
       windows[index.order[left]].min_input_tokens > row.input_tokens ||
-      !below_token_limit(row.input_tokens, index.max_input[node]) {
+      !below_token_limit(row.input_tokens, index.max_input[node]) ||
+      row.output_tokens < index.min_output[node] ||
+      !below_token_limit(row.output_tokens, index.max_output[node]) {
       return None
     }
     if right == left + 1 {
-      let i = index.order[left]
-      let tier = windows[i]
-      return if tier.min_output_tokens <= row.output_tokens &&
-        below_token_limit(row.output_tokens, tier.max_output_tokens) {
-        Some(i)
-      } else {
-        None
-      }
+      return Some(index.order[left])
     }
     let mid = left + (right - left) / 2
     match search(node * 2 + 1, mid, right) {
