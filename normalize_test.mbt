@@ -117,6 +117,21 @@ test "billing aliases require a complete unit" {
 }
 
 ///|
+test "quoted monthly rates do not override shorter payment schedules" {
+  for
+    quote in [
+      "USD 20/month billed weekly", "USD 20/month billed every two weeks", "USD 20/month paid daily",
+      "USD 20/month billed semimonthly", "USD 20/月每周扣款",
+    ] {
+    assert_true(norm_reason(quote).contains("不支持该付款周期"))
+    assert_true(
+      @yan-jia-chi-moonbit.compare_budget(quote, "USD 20/month", 1) is Err(_),
+    )
+  }
+  assert_eq(norm_cents("USD 20/month (weekly reports)"), 2000)
+}
+
+///|
 test "normalize decimal rounding" {
   assert_eq(norm_cents("$8.33/月"), 833)
   assert_eq(norm_cents("$8.335/月"), 834)

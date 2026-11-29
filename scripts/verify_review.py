@@ -125,6 +125,12 @@ def main():
     verify_real_quote_chain()
     verify_annual_contract_cashflow()
     verify_real_storage_pricing()
+    for quote in ("USD 20/month billed weekly", "USD 20/月每周扣款"):
+        refused = run("budget", "1", quote, "USD 240/year")
+        assert "不支持该付款周期" in refused and "首次扣款" not in refused
+    labelled = run("budget", "1", "USD 20/month (weekly reports)", "USD 240/year")
+    assert "报价 A 首次扣款 20.00，12 个月 240.00" in labelled
+    print("PASS weekly payments are refused without rejecting a monthly plan with weekly reports")
     assert "用法" in run("help")
     tana = run("trajectory", "Tana")
     assert "-21%" in tana and "降价" in tana

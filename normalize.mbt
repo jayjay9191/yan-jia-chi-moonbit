@@ -532,8 +532,11 @@ fn has_unsupported_billing_word(text : String) -> Bool {
     if word == "quarterly" ||
       word == "semiannual" ||
       word == "bimonthly" ||
+      word == "semimonthly" ||
+      word == "biweekly" ||
       (previous == "semi" && word == "annual") ||
-      (previous == "bi" && word == "monthly") {
+      ((previous == "semi" || previous == "bi") && word == "monthly") ||
+      (previous == "bi" && word == "weekly") {
       return true
     }
     previous = word
@@ -543,8 +546,9 @@ fn has_unsupported_billing_word(text : String) -> Bool {
 
 ///|
 fn has_unsupported_billing(s : String) -> Bool {
-  let text = s.to_lower()
-  if has_unsupported_billing_word(text) {
+  let text = billing_text(s)
+  if has_unsupported_billing_word(text) ||
+    has_period_unit(text, ["day", "days", "week", "weeks", "wk", "wks"]) {
     return true
   }
   [
@@ -553,7 +557,11 @@ fn has_unsupported_billing(s : String) -> Bool {
     "季度付", "按季计费", "按季度计费", "/季度", "每季扣款", "每季度扣款",
     "每季支付", "每季度支付", "每三个月扣款", "每3个月扣款",
     "/三个月", "/3个月", "半年付", "半年计费", "每半年扣款", "每半年支付",
-    "/半年",
+    "/半年", "billed weekly", "charged weekly", "paid weekly", "weekly billing",
+    "billed daily", "charged daily", "paid daily", "daily billing", "billed every two weeks",
+    "charged every two weeks", "paid every two weeks", "周付", "日付", "每周扣款",
+    "每周支付", "每日扣款", "每日支付", "每天扣款", "每天支付",
+    "每两周扣款", "每两周支付",
   ]
   .iter()
   .any(marker => text.contains(marker))
