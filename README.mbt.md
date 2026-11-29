@@ -23,7 +23,7 @@ moon run cmd/main -- budget 1 'USD 10/month' 'USD 96/year'
 [Mooncakes 模块页](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)
 
 ```sh
-moon add jayjay9191/yan-jia-chi-moonbit@0.3.1
+moon add jayjay9191/yan-jia-chi-moonbit@0.3.2
 ```
 
 ## 十一月验收复跑
