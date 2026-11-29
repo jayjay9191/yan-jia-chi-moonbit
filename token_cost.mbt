@@ -164,7 +164,10 @@ pub fn estimate_token_window_cost(
   usage : Array[TokenUsage],
 ) -> TokenCostEstimate raise QuoteObservationError {
   let (first, rates) = validate_window_schedule(windows)
-  price_token_usage(first, usage, row => rates[find_token_window(windows, row)])
+  let index = build_token_window_index(windows)
+  price_token_usage(first, usage, row => {
+    rates[find_token_window(windows, index, row)]
+  })
 }
 
 ///|
@@ -203,22 +206,72 @@ fn validate_window_schedule(
 }
 
 ///|
+priv struct TokenWindowIndex {
+  order : Array[Int32]
+  max_input : Array[Int64?]
+}
+
+///|
+// Leaves are sorted by minimum input. Each parent stores the largest
+// exclusive input endpoint, with None representing an unbounded range.
+fn build_token_window_index(
+  windows : Array[TokenRateWindow],
+) -> TokenWindowIndex {
+  let order = Array::makei(windows.length(), i => i)
+  order.sort_by((a, b) => {
+    windows[a].min_input_tokens.compare(windows[b].min_input_tokens)
+  })
+  let mut leaves = 1
+  while leaves < order.length() {
+    leaves *= 2
+  }
+  let max_input = Array::make(2 * leaves, Some(0L))
+  for i, window in order {
+    max_input[leaves + i] = windows[window].max_input_tokens
+  }
+  for node = leaves - 1; node > 0; node = node - 1 {
+    max_input[node] = match (max_input[node * 2], max_input[node * 2 + 1]) {
+      (Some(a), Some(b)) => Some(a.max(b))
+      _ => None
+    }
+  }
+  { order, max_input, }
+}
+
+///|
 fn find_token_window(
   windows : Array[TokenRateWindow],
+  index : TokenWindowIndex,
   row : TokenUsage,
 ) -> Int32 raise QuoteObservationError {
-  guard windows.search_by(tier => {
-      tier.min_input_tokens <= row.input_tokens &&
-      below_token_limit(row.input_tokens, tier.max_input_tokens) &&
-      tier.min_output_tokens <= row.output_tokens &&
-      below_token_limit(row.output_tokens, tier.max_output_tokens)
-    })
-    is Some(index) else {
+  fn search(node : Int32, left : Int32, right : Int32) -> Int32? {
+    if left >= index.order.length() ||
+      windows[index.order[left]].min_input_tokens > row.input_tokens ||
+      !below_token_limit(row.input_tokens, index.max_input[node]) {
+      return None
+    }
+    if right == left + 1 {
+      let i = index.order[left]
+      let tier = windows[i]
+      return if tier.min_output_tokens <= row.output_tokens &&
+        below_token_limit(row.output_tokens, tier.max_output_tokens) {
+        Some(i)
+      } else {
+        None
+      }
+    }
+    let mid = left + (right - left) / 2
+    match search(node * 2 + 1, mid, right) {
+      Some(i) => Some(i)
+      None => search(node * 2, left, mid)
+    }
+  }
+  guard search(1, 0, index.max_input.length() / 2) is Some(found) else {
     raise InvalidObservation(
       "no token rate for input \{row.input_tokens}, output \{row.output_tokens}",
     )
   }
-  index
+  found
 }
 
 ///|
@@ -336,6 +389,7 @@ pub fn estimate_cached_token_window_cost(
 ) -> CachedTokenCostEstimate raise QuoteObservationError {
   let schedule = windows.map(row => row.window)
   let (quote, rates) = validate_window_schedule(schedule)
+  let index = build_token_window_index(schedule)
   let cache_rates = windows.map(row => {
     @bigint.BigInt::from_int64(row.cache_hit_minor)
   })
@@ -355,13 +409,13 @@ pub fn estimate_cached_token_window_cost(
         "cached input must be between zero and total input",
       )
     }
-    let index = find_token_window(schedule, request)
-    let rate = rates[index]
+    let found = find_token_window(schedule, index, request)
+    let rate = rates[found]
     let count = @bigint.BigInt::from_int64(request.requests)
     let input = @bigint.BigInt::from_int64(request.input_tokens - cached) *
       rate.input_minor *
       count
-    let cache = @bigint.BigInt::from_int64(cached) * cache_rates[index] * count
+    let cache = @bigint.BigInt::from_int64(cached) * cache_rates[found] * count
     let output = @bigint.BigInt::from_int64(request.output_tokens) *
       rate.output_minor *
       count

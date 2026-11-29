@@ -205,6 +205,48 @@ def verify_token_windows(full=False):
         print(f"PASS {len(generated)} synthetic rate-boundary and cache workloads against integer arithmetic")
 
 
+def verify_staggered_windows():
+    # A wide low-output window remains eligible after many later short windows expire.
+    limit = 2**63 - 1
+    bounds = [(0, None, 0, 1), (limit, None, 1, None)]
+    for start in range(0, 1200, 100):
+        bounds += [(start, start + 70, 1, 8), (start + 10, start + 90, 8, None)]
+    quote = dict(capture="staggered-oracle", observed_on="2026-11-25",
+                 source="https://example.com/pricing", product="test-api",
+                 plan="window-index", currency="CNY", billing="Usage", scope="test")
+    rates = []
+    for i, (left, right, low, high) in enumerate(bounds):
+        tier = f"window-{i}"
+        row = dict(min_input_tokens=str(left), min_output_tokens=str(low),
+                   input=dict(quote, unit="MillionInputTokens", tier=tier, amount_minor=str(i + 1)),
+                   output=dict(quote, unit="MillionOutputTokens", tier=tier, amount_minor=str(2 * i + 1)))
+        if right is not None:
+            row["max_input_tokens"] = str(right)
+        if high is not None:
+            row["max_output_tokens"] = str(high)
+        rates.append(row)
+    samples = [(limit, 0), (limit, 1), (limit - 1, 0)]
+    for start in range(0, 1200, 100):
+        samples.extend((start + i, o) for i, o in ((0, 1), (10, 8), (69, 7), (89, 8), (90, 0)))
+    expected = []
+    for inputs, outputs in samples:
+        [i] = [i for i, (left, right, low, high) in enumerate(bounds)
+               if left <= inputs and (right is None or inputs < right)
+               and low <= outputs and (high is None or outputs < high)]
+        expected.append((f"window-{i}", 3 * (inputs * (i + 1) + outputs * (2 * i + 1))))
+    usage = [group(inputs, outputs, 3) for inputs, outputs in samples]
+    result = estimate(rates[::-1], usage, command="estimate-token-windows")
+    assert [(row["tier"], int(row["cost_millionths_minor"])) for row in result["lines"]] == expected
+    assert int(result["cost_millionths_minor"]) == sum(cost for _, cost in expected)
+    cache_rates = [dict(window=rate, cache_hit_minor="0") for rate in rates]
+    cached = estimate(cache_rates, [dict(usage=row, cached_input_tokens="0") for row in usage],
+                      command="estimate-token-cache")
+    assert [(row["tier"], int(row["cost"]["total"])) for row in cached["lines"]] == expected
+    assert "no token rate" in estimate(rates, [usage[0], group(70, 1, 1)], ok=False,
+                                       command="estimate-token-windows")
+    print(f"PASS {len(samples)} staggered window requests match a linear integer oracle up to Int64 max")
+
+
 def verify_precise_token_rates(check_js=False):
     # OpenAI's rates are per million text tokens. Quotations below use USD cents.
     source = "https://developers.openai.com/api/docs/pricing.md"
@@ -357,6 +399,7 @@ def main():
     verify_optional_observation_fields(rows)
     verify_token_cost(rows)
     verify_token_windows(full=True)
+    verify_staggered_windows()
     verify_precise_token_rates(check_js=True)
 
 
