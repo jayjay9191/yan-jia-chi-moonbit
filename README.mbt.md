@@ -44,6 +44,7 @@ python scripts/verify_quote_scope.py --quick
 
 v0.3.0 新增了输入输出双条件选档、缓存命中拆账及精确金额输出。
 v0.3.1 修正年度承诺与实际扣款周期的处理、按量存储费的识别，以及结构化报价可选字段的读取。
+计费周期须有完整单位，`USD 20/mo` 可计入固定预算，`USD 20/model` 会被拒绝。归一化测试覆盖这些易混输入。
 去掉 `--quick` 可复跑历史结构化报价、GLM-5.1 案例，并使用 Node.js 比对 JavaScript 与原生 CLI 输出。
 [发布记录](https://github.com/jayjay9191/yan-jia-chi-moonbit/releases/tag/v0.3.0) · [持续集成](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml) · [智谱官方价目](https://docs.bigmodel.cn/cn/guide/start/pricing)
 

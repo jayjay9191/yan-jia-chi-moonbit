@@ -594,9 +594,7 @@ fn is_monthly_period(s : String) -> Bool {
   s.contains("/月") ||
   s.contains("每月") ||
   has_monthly_payment(s) ||
-  s.contains("/mo") ||
-  s.contains("/ month") ||
-  s.contains("per month") ||
+  has_period_unit(s, ["mo", "mos", "month", "months"]) ||
   s.contains("monthly")
 }
 
@@ -604,9 +602,26 @@ fn is_monthly_period(s : String) -> Bool {
 fn has_yearly_rate(s : String) -> Bool {
   s.contains("/年") ||
   s.contains("每年") ||
-  s.contains("/yr") ||
-  s.contains("/year") ||
-  s.contains("per year")
+  has_period_unit(s, ["yr", "yrs", "year", "years"])
+}
+
+///|
+fn has_period_unit(text : String, units : Array[String]) -> Bool {
+  for separator in ["/", " per "] {
+    for tail in text.split(separator).drop(1) {
+      let word = String::from_array(
+        tail
+        .trim_start()
+        .iter()
+        .take_while(c => c.is_ascii_alphabetic())
+        .to_array(),
+      )
+      if units.contains(word) {
+        return true
+      }
+    }
+  }
+  false
 }
 
 ///|

@@ -101,6 +101,22 @@ test "normalize english period markers" {
 }
 
 ///|
+test "billing aliases require a complete unit" {
+  for
+    quote in [
+      "USD 20/model", "USD 20/module", "USD 20 per monthlong event", "USD 120/yearbook",
+      "USD 120 per yearbook",
+    ] {
+    assert_eq(norm_kind(quote), "cannot_normalize")
+    assert_true(
+      @yan-jia-chi-moonbit.compare_budget(quote, "USD 20/month", 1) is Err(_),
+    )
+  }
+  assert_eq(norm_cents("USD 20 / mo."), 2000)
+  assert_eq(norm_cents("USD 120 per year"), 1000)
+}
+
+///|
 test "normalize decimal rounding" {
   assert_eq(norm_cents("$8.33/月"), 833)
   assert_eq(norm_cents("$8.335/月"), 834)
