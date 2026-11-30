@@ -1,4 +1,5 @@
 """Exercise the public CLI and measured second-review cases."""
+import argparse
 import json
 from decimal import Decimal
 import re
@@ -6,6 +7,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+TIE_QUOTE = "Pro $10/用户/月；Pro $60/用户/年"
 
 
 def run(*args, success=True):
@@ -294,7 +296,7 @@ def main():
     assert cap_only["annual_seats"] == 4
     assert run("seat-risk", "Pro", low, high, quote, "--monthly-cap", "-1", success=False) == ""
     print("PASS combined cash and capacity limits match exhaustive search at nine constraint pairs")
-    tie_quote = "Pro $10/用户/月；Pro $60/用户/年"
+    tie_quote = TIE_QUOTE
     seven = ",".join(["7"] * 12)
     for budget, cap in ((42000, 7), (29999, 7), (42000, 2), (24000, 3)):
         # Enumerate all feasible integer seats and compare the entire set of minimizers.
@@ -456,8 +458,17 @@ def verify_cli_scenario_order(quote):
     assert len(json.loads(run(*command, *(extra * 14)))["scenarios"]) == 16
     assert run(*command, *(extra * 15), success=False) == ""
     assert run(*command, "--scenario", "1,2", success=False) == ""
-    print("PASS 4-scenario CLI preserves weights and matches exhaustive reserves; bounds 16/17 verified")
+    print(f"PASS 4-scenario CLI: {expected} annual seats, worst regret {max(by_reserve[expected])} cents; "
+          "weights, exhaustive reserves and bounds 16/17 verified")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seat-risk", action="store_true", help="run only the four-scenario seat budget replay")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("enable Python assertions (remove -O or PYTHONOPTIMIZE)")
+    if args.seat_risk:
+        verify_cli_scenario_order(TIE_QUOTE)
+    else:
+        main()

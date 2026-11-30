@@ -5,6 +5,16 @@ Python 用于生成台账和独立复算。来源、采集时点和口径不完�
 
 [安装](#安装与最小示例) · [验收复跑](#十一月验收复跑) · [当前统计](#当前统计) · [核验流程](docs/verification-process.md)
 
+## 评审先看四情景预算
+
+在当前源码根目录运行。模拟四种全年需求，给定 **480 美元年付预算**和 **8 席月付补位上限**。MoonBit 求得预留 **5 席**，最坏额外成本 **180 美元**。
+
+```sh
+python scripts/verify_review.py --seat-risk
+```
+
+脚本逐席穷举可行预算，核对四种情景的金额与压力权重，同时检查 CLI 的 16 情景上限。[MoonBit 求解器](seat_plan.mbt) · [另一项实测：公开价目分档计费](#十一月验收复跑) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
+
 ## 安装与最小示例
 
 按官方说明安装 MoonBit 工具链，源码复跑使用 `moonc` **1.0.0-rc1** 或更新版本。
