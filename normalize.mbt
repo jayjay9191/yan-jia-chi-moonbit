@@ -574,7 +574,8 @@ fn has_unsupported_billing(s : String) -> Bool {
     "billed daily", "charged daily", "paid daily", "daily billing", "周付", "日付",
     "每周扣款", "每周支付", "每日扣款", "每日支付", "每天扣款",
     "每天支付", "每两周扣款", "每两周支付", "billed hourly", "charged hourly",
-    "paid hourly", "hourly billing", "按小时计费", "每小时扣款", "每小时支付",
+    "paid hourly", "hourly billing", "/小时", "按小时计费", "按小时收费",
+    "每小时扣款", "每小时支付", "每小时付款",
   ]
   .iter()
   .any(marker => text.contains(marker))

@@ -155,6 +155,17 @@ test "monthly label does not hide hourly payments or block hourly reports" {
 }
 
 ///|
+test "Chinese hourly rate and payment labels do not enter fixed budgets" {
+  for
+    quote in [
+      "USD 20/小时（月度套餐）", "USD 20/月（每小时付款）", "USD 20/月（按小时收费）",
+    ] {
+    assert_true(norm_reason(quote).contains("不支持该付款周期"))
+  }
+  assert_eq(norm_cents("USD 20/月（每小时更新报告）"), 2000)
+}
+
+///|
 test "normalize decimal rounding" {
   assert_eq(norm_cents("$8.33/月"), 833)
   assert_eq(norm_cents("$8.335/月"), 834)
