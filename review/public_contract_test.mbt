@@ -375,7 +375,7 @@ test "structured quote scope forbids numeric deltas on ambiguous evidence" {
 }
 
 ///|
-test "precise token costing preserves a fractional total beyond Int64 coefficients" {
+fn precise_rate_fixture() -> @lib.PreciseCachedTokenRateWindow {
   let input : @lib.QuoteObservation = {
     capture: "synthetic-scaled",
     observed_on: "2026-11-25",
@@ -389,7 +389,7 @@ test "precise token costing preserves a fractional total beyond Int64 coefficien
     scope: "standard",
     amount_minor: None,
   }
-  let quote : @lib.PreciseCachedTokenRateWindow = {
+  {
     window: {
       min_input_tokens: 0L,
       max_input_tokens: None,
@@ -402,19 +402,145 @@ test "precise token costing preserves a fractional total beyond Int64 coefficien
     cache_hit_rate_minor: "0.000009",
     output_rate_minor: "0.5",
   }
-  let bill = @lib.estimate_precise_cached_token_window_cost([quote], [
-    {
-      usage: {
-        input_tokens: 2L,
-        output_tokens: 0L,
-        requests: 9223372036854775807L,
+}
+
+///|
+test "precise token costing preserves a fractional total beyond Int64 coefficients" {
+  let bill = @lib.estimate_precise_cached_token_window_cost(
+    [precise_rate_fixture()],
+    [
+      {
+        usage: {
+          input_tokens: 2L,
+          output_tokens: 0L,
+          requests: 9223372036854775807L,
+        },
+        cached_input_tokens: 1L,
       },
-      cached_input_tokens: 1L,
-    },
-  ])
+    ],
+  )
   assert_eq(bill.cost.total, "92233720368547.75807")
   assert_eq(bill.cost.cache_hit, "83010348331692.982263")
   assert_eq(bill.cost.uncached_input, "9223372036854.775807")
   assert_eq(bill.cost.output, "0")
   assert_eq(bill.lines[0].cost.total, bill.cost.total)
+}
+
+///|
+fn cached_request(
+  input : Int64,
+  output : Int64,
+  hits : Int64,
+  count : Int64,
+) -> @lib.CachedTokenUsage {
+  {
+    usage: { input_tokens: input, output_tokens: output, requests: count, },
+    cached_input_tokens: hits,
+  }
+}
+
+///|
+test "precise token costing uses half-open input and output cutoffs with cache hits" {
+  let base = precise_rate_fixture()
+  let window = base.window
+  let low = {
+    ..base,
+    window: {
+      ..window,
+      max_input_tokens: Some(2L),
+      max_output_tokens: Some(2L),
+    },
+  }
+  let output_heavy = {
+    ..base,
+    window: {
+      ..window,
+      max_input_tokens: Some(2L),
+      min_output_tokens: 2L,
+      input: { ..window.input, tier: "output", },
+      output: { ..window.output, tier: "output", },
+    },
+    cache_hit_rate_minor: "0.000002",
+    output_rate_minor: "0.125",
+  }
+  let input_heavy : @lib.PreciseCachedTokenRateWindow = {
+    window: {
+      ..window,
+      min_input_tokens: 2L,
+      input: { ..window.input, tier: "input", },
+      output: { ..window.output, tier: "input", },
+    },
+    input_rate_minor: "0.125",
+    cache_hit_rate_minor: "0.000003",
+    output_rate_minor: "0.25",
+  }
+  let bill = @lib.estimate_precise_cached_token_window_cost(
+    [input_heavy, output_heavy, low],
+    [
+      cached_request(1L, 1L, 0L, 1L),
+      cached_request(1L, 2L, 1L, 1L),
+      cached_request(2L, 2L, 1L, 2L),
+    ],
+  )
+  assert_eq(bill.lines.map(line => line.tier), ["flat", "output", "input"])
+  assert_eq(bill.lines.map(line => line.cost.total), [
+    "0.500001", "0.250002", "1.250006",
+  ])
+  assert_eq(
+    (
+      bill.cost.uncached_input,
+      bill.cost.cache_hit,
+      bill.cost.output,
+      bill.cost.total,
+    ),
+    ("0.250001", "0.000008", "1.75", "2.000009"),
+  )
+}
+
+///|
+test "precise token costing isolates zero input and rejects impossible cache quantities" {
+  let rates = [precise_rate_fixture()]
+  let bill = @lib.estimate_precise_cached_token_window_cost(rates, [
+    cached_request(0L, 0L, 0L, 1L),
+    cached_request(0L, 2L, 0L, 3L),
+  ])
+  assert_eq(bill.lines.map(line => line.cost.total), ["0", "3"])
+  assert_eq(
+    (bill.cost.uncached_input, bill.cost.cache_hit, bill.cost.output),
+    ("0", "0", "3"),
+  )
+  for hits in [-1L, 1L] {
+    let rejected = try {
+      ignore(
+        @lib.estimate_precise_cached_token_window_cost(rates, [
+          cached_request(0L, 2L, hits, 1L),
+        ]),
+      )
+      false
+    } catch {
+      @lib.InvalidObservation(message) =>
+        message.contains("between zero and total input")
+    }
+    assert_true(rejected)
+  }
+}
+
+///|
+test "precise token costing accepts the last six-place coefficient before overflow" {
+  let base = precise_rate_fixture()
+  let request = [cached_request(1L, 0L, 1L, 1L)]
+  let max_rate = { ..base, cache_hit_rate_minor: "9223372036854.775807", }
+  let bill = @lib.estimate_precise_cached_token_window_cost([max_rate], request)
+  assert_eq(
+    (bill.cost.total, bill.cost.cache_hit),
+    ("9223372036854.775807", "9223372036854.775807"),
+  )
+  let overflow = { ..base, cache_hit_rate_minor: "9223372036854.775808", }
+  let rejected = try {
+    ignore(@lib.estimate_precise_cached_token_window_cost([overflow], request))
+    false
+  } catch {
+    @lib.InvalidObservation(message) => message.contains("fixed-point range")
+  }
+  assert_true(rejected)
 }
