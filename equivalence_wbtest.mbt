@@ -667,9 +667,67 @@ test "weighted breakpoints match direct monthly sums even at million-seat endpoi
   let year = 25769803764L
   let curve = build_weighted_curve(scenarios, weights, month, year)
   assert_eq(curve.knots.map(knot => knot.demand), [1000000, 7, 5, 3, 2, 1])
+  assert_eq(curve.optimal_range().minimum, 0)
+  assert_eq(curve.optimal_range().maximum, 0)
   for reserve in [0, 1, 2, 3, 4, 5, 6, 7, 8, 999999, 1000000] {
     let expected = seat_cost_at(scenarios[0], reserve, month, year) +
       255L * seat_cost_at(scenarios[1], reserve, month, year)
     assert_eq(curve.cost_at(reserve), expected)
   }
+}
+
+///|
+test "weighted marginal costs locate both exact ties and one-cent boundaries" {
+  let scenarios = [Array::make(12, 2), Array::make(12, 7)]
+  for year in [1L, 8999L, 9000L, 9001L, 11999L, 12000L, 12001L] {
+    let curve = build_weighted_curve(scenarios, [1, 3], 1000L, year)
+    let direct = Array::makei(8, reserve => {
+      seat_cost_at(scenarios[0], reserve, 1000L, year) +
+      3L * seat_cost_at(scenarios[1], reserve, 1000L, year)
+    })
+    let best = direct.fold(init=direct[0], (best, cost) => best.min(cost))
+    let ties = Array::makei(8, i => i).filter(i => direct[i] == best)
+    let optimal = curve.optimal_range()
+    assert_eq(optimal.minimum, ties[0])
+    assert_eq(optimal.maximum, ties[ties.length() - 1])
+  }
+  let empty = build_weighted_curve([Array::make(12, 0)], [1], 1000L, 1L)
+  assert_eq(empty.optimal_range().minimum, 0)
+  assert_eq(empty.optimal_range().maximum, 0)
+}
+
+///|
+test "bench weighted and stress-tail planning over sixteen scenarios" (
+  b : @bench.T,
+) {
+  let quote = "Pro $10/用户/月；Pro $62.73/用户/年"
+  let demands = Array::makei(16, i => {
+    Array::makei(12, j => (i + 1) * (j + 59) * 1013 % 1000001)
+  })
+  let weights = Array::makei(16, i => i + 1)
+  let stress = Array::makei(16, i => 16 - i)
+  let curve = build_weighted_curve(demands, weights, 1000L, 6273L)
+  b.bench(name="weighted interval from repeated cost probes", fn() {
+    let cost = reserve => curve.cost_at(reserve)
+    let minimum = first_seat_min(cost, 0, 1000000)
+    let maximum = last_seat_at_level(cost, minimum, 1000000, cost(minimum))
+    let interval : SeatReserveInterval = { minimum, maximum, }
+    b.keep(interval)
+  })
+  b.bench(name="weighted interval from cumulative weights", fn() {
+    b.keep(curve.optimal_range())
+  })
+  b.bench(name="sixteen scenarios with both tail profiles", fn() {
+    let result = plan_seat_risk(
+      quote,
+      "Pro",
+      demands,
+      scenario_weights=weights,
+      stress_weights=stress,
+      tail_weight=48,
+    ) catch {
+      _ => abort("benchmark scenario is invalid")
+    }
+    b.keep(result)
+  })
 }

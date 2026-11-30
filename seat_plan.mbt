@@ -269,6 +269,39 @@ fn WeightedDemandCurve::cost_at(
 }
 
 ///|
+// A seat changes cost by the annual charge minus the monthly charge it replaces.
+fn WeightedDemandCurve::optimal_range(
+  self : WeightedDemandCurve,
+) -> SeatReserveInterval {
+  let break_even_weight = self.annual_weighted / self.month
+  let exact = self.annual_weighted % self.month == 0L
+  let first_weight = if exact {
+    break_even_weight
+  } else {
+    break_even_weight + 1L
+  }
+  let mut lo = 0
+  let mut hi = self.knots.length()
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    if self.knots[mid].weight < first_weight {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  guard self.knots.get(lo) is Some(knot) else {
+    return { minimum: 0, maximum: 0, }
+  }
+  let first = if exact && knot.weight == break_even_weight {
+    self.knots.get(lo + 1).map(next => next.demand).unwrap_or(0)
+  } else {
+    knot.demand
+  }
+  { minimum: first, maximum: knot.demand, }
+}
+
+///|
 /// Find the smallest minimizer of a discrete convex seat cost.
 fn first_seat_min(
   cost : (Int32) -> Int64,
@@ -431,19 +464,14 @@ pub fn plan_seat_risk(
   let weighted_plan = scenario_weights.bind(weights => {
     feasible.map(interval => {
       let curve = build_weighted_curve(scenarios, weights, month, year)
-      let weighted_cost = reserve => curve.cost_at(reserve)
-      let weighted_first = first_seat_min(
-        weighted_cost,
-        interval.minimum,
-        interval.maximum,
-      )
-      let cost_numerator = weighted_cost(weighted_first)
-      let weighted_last = last_seat_at_level(
-        weighted_cost,
-        weighted_first,
-        interval.maximum,
-        cost_numerator,
-      )
+      let optimal = curve.optimal_range()
+      let weighted_first = optimal.minimum
+        .max(interval.minimum)
+        .min(interval.maximum)
+      let weighted_last = optimal.maximum
+        .max(interval.minimum)
+        .min(interval.maximum)
+      let cost_numerator = curve.cost_at(weighted_first)
       // Outside the nearest ends of the two minimizing plateaus, a solution is dominated.
       // If the plateaus intersect, all seats in the intersection minimize both objectives.
       let pareto_seats : SeatReserveInterval = if weighted_last < lo {
