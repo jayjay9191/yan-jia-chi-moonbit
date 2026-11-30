@@ -3,7 +3,7 @@
 /// 改数据只改 JSON，改完跑：python3 scripts/generate_data.py
 /// 数据来源：两批实测——
 /// ① 2026-11-08 种子核验记录 pricing.csv，
-///    人工通过云端浏览器实际打开各官网逐页核验（原始 20 条，会话 20261108-LXM）；
+///    人工通过云端浏览器实际打开各官网逐页核验（原始 20 条，会话 20261108-A）；
 /// ② 2026-11-15 扩量批次（会话 20261115-A～F），逐个打开官方定价页核验。
 /// 注意：“未核验到”是诚实的空白——没有价格就不写价格，绝不编造；
 /// “部分核验”不要写成已核验，也不要丢掉已核验到的价。
@@ -28,7 +28,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
   [
     {
       key: "APV-0001",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Qwen / 通义千问",
       pricing_url: "https://qwen.ai/home",
       free_tier: "免费使用，对所有人开放，未标具体额度",
@@ -53,7 +53,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0002",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "DeepSeek",
       pricing_url: "https://api-docs.deepseek.com/quick_start/pricing",
       free_tier: "API定价页未给消费版免费额度",
@@ -86,7 +86,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0003",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "豆包",
       pricing_url: "https://www.doubao.com/chat/",
       free_tier: "页面未标额度/付费价",
@@ -111,7 +111,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0004",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Kimi / Moonshot AI",
       pricing_url: "https://www.kimi.com/",
       free_tier: "消费版首页未标额度/价格",
@@ -144,7 +144,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0005",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "ChatGPT / OpenAI",
       pricing_url: "https://chatgpt.com/zh-Hans-CN/pricing/",
       free_tier: "Free JP¥0/月，可用旗舰模型、图片/语音",
@@ -177,7 +177,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0006",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Claude / Anthropic",
       pricing_url: "https://claude.com/pricing",
       free_tier: "Free $0，Claude Sonnet 5 高峰5小时/周，其余模型其余时段，基础版",
@@ -218,7 +218,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0007",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Gemini / Google",
       pricing_url: "https://one.google.com/about/plans",
       free_tier: "未标免费版具体次数（AI Plus为“未订阅限额2倍”，Pro为4倍）",
@@ -259,7 +259,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0008",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Grok / xAI",
       pricing_url: "https://x.ai/pricing",
       free_tier: "Free $0，有限次数/速率限制",
@@ -292,7 +292,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0009",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "文心一言 / 百度",
       pricing_url: "https://yiyan.baidu.com/",
       free_tier: "需登录，未标免费额度",
@@ -317,7 +317,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0010",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "讯飞星火",
       pricing_url: "https://xinghuo.xfyun.cn/",
       free_tier: "未见",
@@ -342,7 +342,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0011",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "智谱清言 / GLM",
       pricing_url: "https://docs.bigmodel.cn/cn/guide/start/pricing",
       free_tier: "chatglm.cn未显示内容；API页未给免费额度",
@@ -383,7 +383,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0012",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "腾讯元宝 / 混元",
       pricing_url: "https://yuanbao.tencent.com/",
       free_tier: "未标额度",
@@ -408,7 +408,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0013",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Copilot / Microsoft",
       pricing_url: "https://www.microsoft.com/en-us/copilot/pricing/business",
       free_tier: "可免费试用Copilot Chat，未标具体次数",
@@ -449,7 +449,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0014",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Perplexity",
       pricing_url: "https://www.perplexity.ai/pricing",
       free_tier: "未见",
@@ -474,7 +474,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0015",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Midjourney",
       pricing_url: "https://www.midjourney.com/pricing",
       free_tier: "定价页未列免费版",
@@ -523,7 +523,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0016",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "夸克 AI",
       pricing_url: "https://www.quark.cn/",
       free_tier: "未标额度",
@@ -548,7 +548,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0017",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "纳米 AI / 360",
       pricing_url: "https://www.n.cn/",
       free_tier: "页面未注明免费档",
@@ -573,7 +573,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0018",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "海螺 AI / MiniMax",
       pricing_url: "https://hailuoai.com/",
       free_tier: "新用户免费积分弹窗：本次弹出“80点积分”",
@@ -614,7 +614,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0019",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "通义灵码",
       pricing_url: "https://lingma.aliyun.com/",
       free_tier: "个人免费使用、企业版免费开放，未标额度",
@@ -639,7 +639,7 @@ fn pricing_chunk_0() -> Array[ToolPricing] {
     },
     {
       key: "APV-0020",
-      session: "20261108-LXM",
+      session: "20261108-A",
       name: "Cursor",
       pricing_url: "https://cursor.com/pricing",
       free_tier: "Free $0，有限AI使用量",

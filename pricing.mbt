@@ -60,7 +60,7 @@ pub fn status_eq(a : PriceStatus, b : PriceStatus) -> Bool {
 ///|
 pub(all) struct ToolPricing {
   key : String // 唯一记录键，如 "APV-0001"，按 JSON 顺序分配，追加不重排
-  session : String // 首次核验会话，如 "20261108-LXM"（2026-11-08 原始批）、"20261115-A"（扩量 A 批）
+  session : String // 首次核验会话，如 "20261108-A"（2026-11-08 原始批）、"20261115-A"（扩量 A 批）
   name : String
   pricing_url : String
   free_tier : String

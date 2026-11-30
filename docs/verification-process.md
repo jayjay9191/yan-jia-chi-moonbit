@@ -68,7 +68,7 @@
 - 合并用 `python3 scripts/merge_batches.py`（可加 `--only <批次字母>`
   逐批合并）。合并时：
   1. 给每条记录分配唯一记录键 `key`（APV-0001 起按 JSON 顺序，追加不重排）
-     与核验会话 `session`（原始批 20261108-LXM，扩量批 20261115-A～F）；
+     与核验会话 `session`（原始批 20261108-A，扩量批 20261115-A～F）；
   2. 应用已确认的修正（如 Tabnine 降级、v0 备注改引官方文档页）；
   3. 写盘前用 Python 镜像一遍 MoonBit 的 14 项验证规则，有问题不写盘。
 - 合并后跑：`python3 scripts/generate_data.py`（生成数据模块）、

@@ -13,7 +13,7 @@ test "generated: Qwen / 通义千问 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0001")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -29,7 +29,7 @@ test "generated: DeepSeek status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按量")
       assert_eq(t.verified_at, "2026-11-18")
       assert_eq(t.key, "APV-0002")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -45,7 +45,7 @@ test "generated: 豆包 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0003")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -61,7 +61,7 @@ test "generated: Kimi / Moonshot AI status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按量")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0004")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -77,7 +77,7 @@ test "generated: ChatGPT / OpenAI status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0005")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -93,7 +93,7 @@ test "generated: Claude / Anthropic status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
       assert_eq(t.verified_at, "2026-11-18")
       assert_eq(t.key, "APV-0006")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -109,7 +109,7 @@ test "generated: Gemini / Google status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0007")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -125,7 +125,7 @@ test "generated: Grok / xAI status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-18")
       assert_eq(t.key, "APV-0008")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -141,7 +141,7 @@ test "generated: 文心一言 / 百度 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0009")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -157,7 +157,7 @@ test "generated: 讯飞星火 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0010")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -173,7 +173,7 @@ test "generated: 智谱清言 / GLM status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按量")
       assert_eq(t.verified_at, "2026-11-23")
       assert_eq(t.key, "APV-0011")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -189,7 +189,7 @@ test "generated: 腾讯元宝 / 混元 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0012")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -205,7 +205,7 @@ test "generated: Copilot / Microsoft status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按年")
       assert_eq(t.verified_at, "2026-11-16")
       assert_eq(t.key, "APV-0013")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -221,7 +221,7 @@ test "generated: Perplexity status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0014")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -237,7 +237,7 @@ test "generated: Midjourney status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
       assert_eq(t.verified_at, "2026-11-23")
       assert_eq(t.key, "APV-0015")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -253,7 +253,7 @@ test "generated: 夸克 AI status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0016")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -269,7 +269,7 @@ test "generated: 纳米 AI / 360 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-16")
       assert_eq(t.key, "APV-0017")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -285,7 +285,7 @@ test "generated: 海螺 AI / MiniMax status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0018")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -301,7 +301,7 @@ test "generated: 通义灵码 status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
       assert_eq(t.verified_at, "2026-11-08")
       assert_eq(t.key, "APV-0019")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }
@@ -317,7 +317,7 @@ test "generated: Cursor status" {
       assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
       assert_eq(t.verified_at, "2026-11-18")
       assert_eq(t.key, "APV-0020")
-      assert_eq(t.session, "20261108-LXM")
+      assert_eq(t.session, "20261108-A")
     }
     None => assert_true(false)
   }

@@ -7,7 +7,7 @@
 步骤：
 1. 读 data/pricing.json（唯一事实源）。
 2. 给原始 20 条分配记录键 APV-0001..0020（按 JSON 顺序，追加不重排）
-   与核验会话 20261108-LXM。
+   与核验会话 20261108-A。
 3. 应用 2026-11-15 第一次复核（会话 20261115-R1）：复核原始 20 条中
    带价的 11 条——6 条直接确认无变动并把 verified_at 更新到 2026-11-15，
    1 条涨价（智谱 GLM-5.1），4 条未看到价（原价不动、verified_at 不动）。
@@ -529,7 +529,7 @@ def apply_reverify(tools: list) -> None:
         if "key" not in t:
             t["key"] = ""
         if "session" not in t:
-            t["session"] = "20261108-LXM"
+            t["session"] = "20261108-A"
         if "history" not in t:
             t["history"] = []
         if name in REVERIFY:

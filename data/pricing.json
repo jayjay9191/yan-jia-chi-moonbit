@@ -15,7 +15,7 @@
       "note": "无独立消费版定价页（付费版原文：未显示消费版付费价；API页只写“联系销售”，无价格）",
       "status": "unverified",
       "key": "APV-0001",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -40,7 +40,7 @@
       "note": "只有API定价，无订阅制",
       "status": "verified",
       "key": "APV-0002",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -73,7 +73,7 @@
       "note": "地区限制，价格未核验到（付费版原文：未显示）",
       "status": "unverified",
       "key": "APV-0003",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -98,7 +98,7 @@
       "note": "消费版无定价页，只有API定价",
       "status": "verified",
       "key": "APV-0004",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -131,7 +131,7 @@
       "note": "价格为本次页面实际显示的日元价，未换算",
       "status": "verified",
       "key": "APV-0005",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -164,7 +164,7 @@
       "note": "—",
       "status": "verified",
       "key": "APV-0006",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -205,7 +205,7 @@
       "note": "价格为本次页面实际显示的日元价",
       "status": "partial",
       "key": "APV-0007",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -246,7 +246,7 @@
       "note": "—",
       "status": "verified",
       "key": "APV-0008",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -279,7 +279,7 @@
       "note": "价格只可能在登录/App后，未核验到（付费版原文：未显示价格，无定价页入口）",
       "status": "unverified",
       "key": "APV-0009",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -304,7 +304,7 @@
       "note": "未核验到价格（付费版原文：未见）",
       "status": "unverified",
       "key": "APV-0010",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -329,7 +329,7 @@
       "note": "只有API定价，无消费订阅价",
       "status": "verified",
       "key": "APV-0011",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -370,7 +370,7 @@
       "note": "未核验到价格（付费版原文：未显示价格，无定价页入口）",
       "status": "unverified",
       "key": "APV-0012",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -395,7 +395,7 @@
       "note": "本次只核验到商业版定价，未核验个人版",
       "status": "partial",
       "key": "APV-0013",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -436,7 +436,7 @@
       "note": "未核验到价格，不用旧价格代替（付费版原文：未见）",
       "status": "unverified",
       "key": "APV-0014",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -461,7 +461,7 @@
       "note": "无免费档",
       "status": "verified",
       "key": "APV-0015",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -510,7 +510,7 @@
       "note": "未核验到价格（付费版原文：未显示价格，无定价页入口）",
       "status": "unverified",
       "key": "APV-0016",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -535,7 +535,7 @@
       "note": "未核验到价格（付费版原文：未见）",
       "status": "verified",
       "key": "APV-0017",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -560,7 +560,7 @@
       "note": "除¥42起外，其他档位未核验到，不编造",
       "status": "partial",
       "key": "APV-0018",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
@@ -601,7 +601,7 @@
       "note": "无付费定价（付费版原文：未显示付费价，无定价页）",
       "status": "unverified",
       "key": "APV-0019",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-16",
@@ -626,7 +626,7 @@
       "note": "该页同时出现Cursor Agent与Grok/X Premium功能描述，价格按页面实测记录",
       "status": "verified",
       "key": "APV-0020",
-      "session": "20261108-LXM",
+      "session": "20261108-A",
       "history": [
         {
           "date": "2026-11-15",
