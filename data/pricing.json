@@ -385,17 +385,17 @@
     {
       "name": "Copilot / Microsoft",
       "pricing_url": "https://www.microsoft.com/en-us/copilot/pricing/business",
-      "free_tier": "可免费试用Copilot Chat，未标具体次数",
-      "paid_price": "商业版（按年）：含Copilot的Business Premium $32/用户/月；含Copilot的Business Standard $23.50/用户/月；Copilot Business附加 $18/用户/月（原$21，2026年7–12月优惠）",
+      "free_tier": "Copilot Chat 有符合资格的商业 Microsoft 365 套餐内入口",
+      "paid_price": "Business Standard with Copilot $23.50/用户/月按年；Business Premium with Copilot $32/用户/月按年；Copilot Business 加购常规起价 $21/用户/月按年",
       "currency": "USD",
-      "billing": "按年",
+      "billing": "年付折算月价",
       "student_discount": "商业定价页未见学生价，页脚有Education入口",
       "reachable": "能打开",
-      "verified_at": "2026-11-16",
-      "note": "本次只核验到商业版定价，未核验个人版",
-      "status": "partial",
+      "verified_at": "2026-11-30",
+      "note": "美国商业版。独立 Copilot Business 加购的 $18 为官方当期促销；租户基础许可证及高级代理的用量规则单独计费。",
+      "status": "verified",
       "key": "APV-0013",
-      "session": "20261108-A",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-15",
@@ -420,6 +420,14 @@
           "old_price": "商业版（按年）：含Copilot的Business Premium $32/用户/月；含Copilot的Business Standard $23.50/用户/月；Copilot Business附加 $18/用户/月（原$21，2026年7–12月优惠）",
           "new_price": "商业版（按年）：含Copilot的Business Premium $32/用户/月；含Copilot的Business Standard $23.50/用户/月；Copilot Business附加 $18/用户/月（原$21，2026年7–12月优惠）",
           "note": "复核：复核：https://www.microsoft.com/en-us/copilot/pricing/business 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（商业版（按年）：含Copilot的Business Premium $32/用户/月；含Copilot的Business Standard $23.50/用户/月；Copilot Business附加 $18/用户/月（原$21，2026年7–12月优惠））一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "商业版（按年）：含Copilot的Business Premium $32/用户/月；含Copilot的Business Standard $23.50/用户/月；Copilot Business附加 $18/用户/月（原$21，2026年7–12月优惠）",
+          "new_price": "Business Standard with Copilot $23.50/用户/月按年；Business Premium with Copilot $32/用户/月按年；Copilot Business 加购常规起价 $21/用户/月按年",
+          "note": "官方价目页 https://www.microsoft.com/en-us/copilot/pricing/business。美国商业版。独立 Copilot Business 加购的 $18 为官方当期促销；租户基础许可证及高级代理的用量规则单独计费。"
         }
       ]
     },
@@ -1430,18 +1438,18 @@
     },
     {
       "name": "Article Forge",
-      "pricing_url": "https://articleforge.com/pricing",
-      "free_tier": "未见免费版，仅 5 天免费试用",
-      "paid_price": "Standard $27/月起",
+      "pricing_url": "https://www.articleforge.com/pricing",
+      "free_tier": "5 天试用",
+      "paid_price": "Standard 100000 词/月视图 $27/月按年",
       "currency": "USD",
-      "billing": "按月",
+      "billing": "年付折算月价",
       "student_discount": "未见",
       "reachable": "能打开",
-      "verified_at": "2026-11-16",
-      "note": "官网定价页价格卡 JS 未抓取到金额；官网域名返回的首页片段写 For as low as $27/month；年付价与 Business 档价未见",
+      "verified_at": "2026-11-30",
+      "note": "词数滑块变化会改变报价。此处只记本次明确对应 100000 词、1 用户的年付折算。Business 需销售报价。",
       "status": "partial",
       "key": "APV-0043",
-      "session": "20261115-A",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-15",
@@ -1466,6 +1474,14 @@
           "old_price": "Standard $27/月起",
           "new_price": "Standard $27/月起",
           "note": "复核：复核：https://articleforge.com/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Standard $27/月起）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "Standard $27/月起",
+          "new_price": "Standard 100000 词/月视图 $27/月按年",
+          "note": "官方价目页 https://www.articleforge.com/pricing。词数滑块变化会改变报价。此处只记本次明确对应 100000 词、1 用户的年付折算。Business 需销售报价。"
         }
       ]
     },
@@ -5024,19 +5040,19 @@
       ]
     },
     {
-      "billing": "按量，按 token 计费（模型按原厂商价）",
+      "billing": "按 Token、充值与自带密钥用量",
       "currency": "USD",
-      "free_tier": "Free：25+ 免费模型，免费模型限 50 请求/天",
+      "free_tier": "Free 仅可使用免费模型并有请求限制",
       "name": "OpenRouter",
-      "note": "官网定价页直开已读；其定价本身就是平台费结构，无自有模型 token 价，模型按原厂商价。",
-      "paid_price": "模型按原厂商价计费、无加价；充值手续费 Standard 5.5%、Business 8%（免费模型限 50 请求/天，购买 $10 额度后升至 1000/天）",
+      "note": "充值手续费与请求推理价格分开。BYOK 由模型服务商单独结算，平台费仅按官网用量门槛。",
+      "paid_price": "基本推理按模型的输入输出 Token 标价；Standard 充值手续费 5.5%，Business 充值手续费 8%；符合条件的 BYOK 每月前 $25000 标价推理免平台费，之后收 5%",
       "pricing_url": "https://openrouter.ai/pricing",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0150",
-      "session": "20261115-E",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-15",
@@ -5061,6 +5077,14 @@
           "old_price": "模型按原厂商价计费、无加价；充值手续费 Standard 5.5%、Business 8%（免费模型限 50 请求/天，购买 $10 额度后升至 1000/天）",
           "new_price": "模型按原厂商价计费、无加价；充值手续费 Standard 5.5%、Business 8%（免费模型限 50 请求/天，购买 $10 额度后升至 1000/天）",
           "note": "复核：复核：https://openrouter.ai/pricing 今日重开（browser.open），FAQ 明确写充值手续费“5.5% on Standard and 8% on Business”、免费模型 50 请求/天、购买 $10 额度后升至 1000/天、BYOK 超额 5%，与记录价逐字一致，无变化；记录价为手续费片段，维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "模型按原厂商价计费、无加价；充值手续费 Standard 5.5%、Business 8%（免费模型限 50 请求/天，购买 $10 额度后升至 1000/天）",
+          "new_price": "基本推理按模型的输入输出 Token 标价；Standard 充值手续费 5.5%，Business 充值手续费 8%；符合条件的 BYOK 每月前 $25000 标价推理免平台费，之后收 5%",
+          "note": "官方价目页 https://openrouter.ai/pricing。充值手续费与请求推理价格分开。BYOK 由模型服务商单独结算，平台费仅按官网用量门槛。"
         }
       ]
     },
@@ -5857,19 +5881,19 @@
       ]
     },
     {
-      "billing": "按年",
+      "billing": "按席，官网提供年付及月付切换",
       "currency": "USD",
-      "free_tier": "无免费版，仅 7 天免费试用",
+      "free_tier": "官网可试用，未展示长期免费正式方案",
       "name": "Motion",
-      "note": "官网定价页为 JS 渲染未直接抓到价；团队年付价 $19/$29 与 Sunsama 官方博客引述及多家 2026-10/11 核价一致；个人版（Pro $29/月、Business $39/月年付）与月付价未在官网片段中确认，故只记团队年付价",
-      "paid_price": "Pro AI $19/席/月（团队年付）；Business AI $29/席/月（团队年付）",
+      "note": "保留公开展示的每席面价，页面提到年度折扣，但此处未核实两种周期的实际扣款。",
+      "paid_price": "Pro AI $19/席/月；Business AI $29/席/月",
       "pricing_url": "https://www.usemotion.com/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0175",
-      "session": "20261115-F",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-15",
@@ -5894,6 +5918,14 @@
           "old_price": "Pro AI $19/席/月（团队年付）；Business AI $29/席/月（团队年付）",
           "new_price": "Pro AI $19/席/月（团队年付）；Business AI $29/席/月（团队年付）",
           "note": "复核：复核：https://www.usemotion.com/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Pro AI $19/席/月（团队年付）；Business AI $29/席/月（团队年付））一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "Pro AI $19/席/月（团队年付）；Business AI $29/席/月（团队年付）",
+          "new_price": "Pro AI $19/席/月；Business AI $29/席/月",
+          "note": "官方价目页 https://www.usemotion.com/pricing。保留公开展示的每席面价，页面提到年度折扣，但此处未核实两种周期的实际扣款。"
         }
       ]
     },
@@ -8717,19 +8749,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "Free 免费版（最多 10,000 订阅者）",
+      "billing": "月付，各订阅人数阶梯另定",
+      "currency": "USD",
+      "free_tier": "Newsletter Free，上限 10000 订阅者",
       "name": "Kit",
-      "note": "定价页已打开，免费版已见；Creator/Pro 付费价按订阅者数量分档，价格卡未在抓取文本中显示；第三方转述价未采纳",
-      "paid_price": "",
+      "note": "只对照官网的 1000 订阅者档。首三月 $20 是当前促销，不作常规标价。不同人数与年付明细见价目表。",
+      "paid_price": "Creator (1000 subscribers) $39/月；Pro (1000 subscribers) $79/月",
       "pricing_url": "https://kit.com/pricing",
       "reachable": "能打开",
-      "status": "unverified",
+      "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0282",
-      "session": "20261115-H",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -8738,6 +8770,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：复核：kit.com/pricing 今日提取文本仅为 Free/Creator/Pro 三档功能对比表，Creator 与 Pro 的订阅金额未显示（仅见交易费 3.5% + 30c）；未看到价，原价与 verified_at 不动。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Creator (1000 subscribers) $39/月；Pro (1000 subscribers) $79/月",
+          "note": "官方价目页 https://kit.com/pricing。只对照官网的 1000 订阅者档。首三月 $20 是当前促销，不作常规标价。不同人数与年付明细见价目表。"
         }
       ]
     },
@@ -10631,19 +10671,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "未见免费版（页面未提及）",
+      "billing": "按月，25 人边界区分总价与每人价",
+      "currency": "USD",
+      "free_tier": "预订演示，未列免费套餐",
       "name": "BambooHR",
-      "note": "官方定价页已打开，列出 Core/Pro/Elite 三档与功能对比（含 HR Intelligence、AI Assistant），但全文无任何金额，须询价。",
-      "paid_price": "",
-      "pricing_url": "https://www.bamboohr.com/pricing",
+      "note": "采用官方定价 FAQ 的精确单价，标题卡片部分仅显示整数。随人数变化的自动折扣、附加模块与薪资服务另算。",
+      "paid_price": "25 人以内 Core $250/月、Pro $425/月、Elite $650/月；超过 25 人 Core $10.25/人/月起、Pro $17.50/人/月起、Elite $25/人/月起",
+      "pricing_url": "https://www.bamboohr.com/pricing/",
       "reachable": "能打开",
-      "status": "unverified",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0365",
-      "session": "20261115-M",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -10652,6 +10692,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：复核：www.bamboohr.com/pricing 今日提取文本仅 Core/Pro/Elite 三档功能清单，无任何金额；未看到价，原价与 verified_at 不动。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "25 人以内 Core $250/月、Pro $425/月、Elite $650/月；超过 25 人 Core $10.25/人/月起、Pro $17.50/人/月起、Elite $25/人/月起",
+          "note": "官方价目页 https://www.bamboohr.com/pricing/。采用官方定价 FAQ 的精确单价，标题卡片部分仅显示整数。随人数变化的自动折扣、附加模块与薪资服务另算。"
         }
       ]
     },
@@ -14383,19 +14431,19 @@
       ]
     },
     {
-      "billing": "按月",
+      "billing": "月付，按营业地点及设备独立计费",
       "currency": "USD",
-      "free_tier": "Free 版（页面提及 Square Free）",
+      "free_tier": "Square Free $0/地点/月，另有支付费",
       "name": "Square for Restaurants",
-      "note": "只核验到附加应用价，主套餐档位价（Free/Plus/Premium）本页抓取未见。",
-      "paid_price": "Square KDS $20–$30/设备/月；Square Kiosk $99/设备/月；Square Kiosk Lite $30–$50/设备/月",
+      "note": "美国方案。各付款渠道的处理费与大商家协商折扣单列，月套餐按地点扣款。",
+      "paid_price": "Square Plus $49/地点/月；Square Premium $149/地点/月；KDS 每设备月费 Plus $30、Premium $20；Kiosk $99/设备/月",
       "pricing_url": "https://squareup.com/us/en/point-of-sale/restaurants/pricing",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0532",
-      "session": "20261115-R",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -14404,6 +14452,14 @@
           "old_price": "Square KDS $20–$30/设备/月；Square Kiosk $99/设备/月；Square Kiosk Lite $30–$50/设备/月",
           "new_price": "Square KDS $20–$30/设备/月；Square Kiosk $99/设备/月；Square Kiosk Lite $30–$50/设备/月",
           "note": "复核：复核：https://squareup.com/us/en/point-of-sale/restaurants/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Square KDS $20–$30/设备/月；Square Kiosk $99/设备/月；Square Kiosk Lite $30–$50/设备/月）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "Square KDS $20–$30/设备/月；Square Kiosk $99/设备/月；Square Kiosk Lite $30–$50/设备/月",
+          "new_price": "Square Plus $49/地点/月；Square Premium $149/地点/月；KDS 每设备月费 Plus $30、Premium $20；Kiosk $99/设备/月",
+          "note": "官方价目页 https://squareup.com/us/en/point-of-sale/restaurants/pricing。美国方案。各付款渠道的处理费与大商家协商折扣单列，月套餐按地点扣款。"
         }
       ]
     },
@@ -14672,19 +14728,19 @@
       ]
     },
     {
-      "billing": "按月（年付优惠）",
+      "billing": "月/年均有，交易及部署另计",
       "currency": "USD",
-      "free_tier": "未见免费版",
+      "free_tier": "可联系演示，未列免费完整方案",
       "name": "ChowNow",
-      "note": "直接打开遇 429，搜索未返回 chownow.com 官方域名定价片段，第三方一致转述三档价（Launch $249/$229 等）未采纳。",
-      "paid_price": "套餐 $229/月起（年付；按月 $249/月），直接订单 0% 佣金；处理费 2.95% + $0.29/笔；餐饮订单 5%/单；Flex Delivery $7.98/单",
-      "pricing_url": "https://get.chownow.com/pricing",
+      "note": "官网定义为对应档位起价。Flex Delivery $7.98/单，品牌 App 的 Apple 开发者费 $99/年，包含功能依档位。",
+      "paid_price": "Launch $249/月或年付折算 $229/月起；Grow $349/月或年付折算 $319/月起；Elevate $449/月或年付折算 $409/月起；设置 $119–499；支付费 2.95% + $0.29/笔",
+      "pricing_url": "https://get.chownow.com/pricing/",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0544",
-      "session": "20261115-R",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -14693,6 +14749,14 @@
           "old_price": "",
           "new_price": "套餐 $229/月起（年付；按月 $249/月），直接订单 0% 佣金；处理费 2.95% + $0.29/笔；餐饮订单 5%/单；Flex Delivery $7.98/单",
           "note": "复核：首次核验到价：get.chownow.com 官网多页一致称 Plans start at $229 per month on an annual term（按月 $249/月），处理费 2.95% + 29¢/笔，直接订单 0% 佣金，餐饮订单 5%/单，Flex Delivery $7.98/单。只见到起步价、未见完整档位表，升部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "套餐 $229/月起（年付；按月 $249/月），直接订单 0% 佣金；处理费 2.95% + $0.29/笔；餐饮订单 5%/单；Flex Delivery $7.98/单",
+          "new_price": "Launch $249/月或年付折算 $229/月起；Grow $349/月或年付折算 $319/月起；Elevate $449/月或年付折算 $409/月起；设置 $119–499；支付费 2.95% + $0.29/笔",
+          "note": "官方价目页 https://get.chownow.com/pricing/。官网定义为对应档位起价。Flex Delivery $7.98/单，品牌 App 的 Apple 开发者费 $99/年，包含功能依档位。"
         }
       ]
     },
@@ -14722,19 +14786,19 @@
       ]
     },
     {
-      "billing": "月/年均有",
+      "billing": "月/年均有，按门店",
       "currency": "USD",
-      "free_tier": "未见免费版",
+      "free_tier": "可联系演示",
       "name": "Flipdish",
-      "note": "直接打开遇 429；搜索未返回 flipdish.com 官方定价片段，第三方转述美国站 Website $119/月起等未采纳；欧洲站只显示 € 价。",
-      "paid_price": "美国在线点餐：品牌网站档 $119/月起（$1,428/年）；品牌网站 + App 档 $199/月起（$2,388/年）；自助点餐机软件 $79/月起（$948/年）；硬件另计",
+      "note": "美国定价页把付款周期与门店区分，硬件、可选服务和一次设置另计。",
+      "paid_price": "Website $149/店/月；Website $1428/店/年起；Website and App $249/店/月；Website and App $2388/店/年起；Kiosk $99/店/月；Kiosk $948/店/年起",
       "pricing_url": "https://www.flipdish.com/us/pricing",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0546",
-      "session": "20261115-R",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -14743,6 +14807,14 @@
           "old_price": "",
           "new_price": "美国在线点餐：品牌网站档 $119/月起（$1,428/年）；品牌网站 + App 档 $199/月起（$2,388/年）；自助点餐机软件 $79/月起（$948/年）；硬件另计",
           "note": "复核：首次核验到价：打开 https://www.flipdish.com/us/pricing（官网美国定价页）：三档起步价 $119/月（$1,428/年，品牌网站）、$199/月（$2,388/年，品牌网站 + App）、$79/月（$948/年，自助点餐机软件），硬件另计。页面提取未显示三档的档位名，只见到起步价与包含内容，升部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "美国在线点餐：品牌网站档 $119/月起（$1,428/年）；品牌网站 + App 档 $199/月起（$2,388/年）；自助点餐机软件 $79/月起（$948/年）；硬件另计",
+          "new_price": "Website $149/店/月；Website $1428/店/年起；Website and App $249/店/月；Website and App $2388/店/年起；Kiosk $99/店/月；Kiosk $948/店/年起",
+          "note": "官方价目页 https://www.flipdish.com/us/pricing。美国定价页把付款周期与门店区分，硬件、可选服务和一次设置另计。"
         }
       ]
     },
@@ -15435,19 +15507,19 @@
       "history": []
     },
     {
-      "billing": "按量",
+      "billing": "年付折算月价，超量单独计价",
       "currency": "USD",
-      "free_tier": "未见",
+      "free_tier": "官方提供试用",
       "name": "Swell",
-      "note": "只核验到用量附加价与收入上限费率，档位基础月费本页未见。",
-      "paid_price": "超量 API 请求 $5/每 10 万次；超量存储 $5/GB；超收入上限费率 2%/1.5%/1%/0.4%",
+      "note": "核验了年付四档及超量规则。年度收入阈值分别为 5 万、25 万、100 万、500 万美元。官网有月付切换，本次只核对年付。",
+      "paid_price": "Starter $29/月按年；Basic $79/月按年；Standard $299/月按年；Unlimited $2250/月按年；超量 API 或 Functions 各 $5/10万次",
       "pricing_url": "https://www.swell.is/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0580",
-      "session": "20261115-S",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -15456,6 +15528,14 @@
           "old_price": "超量 API 请求 $5/每 10 万次；超量存储 $5/GB；超收入上限费率 2%/1.5%/1%/0.4%",
           "new_price": "超量 API 请求 $5/每 10 万次；超量存储 $5/GB；超收入上限费率 2%/1.5%/1%/0.4%",
           "note": "复核：复核：https://www.swell.is/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（超量 API 请求 $5/每 10 万次；超量存储 $5/GB；超收入上限费率 2%/1.5%/1%/0.4%）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "超量 API 请求 $5/每 10 万次；超量存储 $5/GB；超收入上限费率 2%/1.5%/1%/0.4%",
+          "new_price": "Starter $29/月按年；Basic $79/月按年；Standard $299/月按年；Unlimited $2250/月按年；超量 API 或 Functions 各 $5/10万次",
+          "note": "官方价目页 https://www.swell.is/pricing。核验了年付四档及超量规则。年度收入阈值分别为 5 万、25 万、100 万、500 万美元。官网有月付切换，本次只核对年付。"
         }
       ]
     },
@@ -15843,19 +15923,19 @@
       ]
     },
     {
-      "billing": "按月",
+      "billing": "年付折算月价",
       "currency": "USD",
-      "free_tier": "Terminal 免费版（2 条 FBX 和 2 条 FAX 航线、3 个月历史数据，据官方支持页）",
+      "free_tier": "支持 Terminal 试用",
       "name": "Freightos",
-      "note": "只核验到 Air 档 $239/月（官网页面片段）；Ocean 档 $119/月仅见第三方转述，未在官网片段中见到，不采纳；企业版定制。",
-      "paid_price": "Terminal Individual Starter Air $239/月",
+      "note": "Freightos Terminal 的两种数据订阅，不与物流运费混计；Enterprise 需定制报价。",
+      "paid_price": "Individual Starter Ocean $119/月按年；Individual Starter Air $239/月按年",
       "pricing_url": "https://www.freightos.com/enterprise/terminal/pricing/",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0600",
-      "session": "20261115-T",
+      "session": "20261130-R6-BILLING",
       "history": [
         {
           "date": "2026-11-16",
@@ -15864,6 +15944,14 @@
           "old_price": "Terminal Individual Starter Air $239/月",
           "new_price": "Terminal Individual Starter Air $239/月",
           "note": "复核：复核：https://www.freightos.com/enterprise/terminal/pricing/ 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Terminal Individual Starter Air $239/月）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "Terminal Individual Starter Air $239/月",
+          "new_price": "Individual Starter Ocean $119/月按年；Individual Starter Air $239/月按年",
+          "note": "官方价目页 https://www.freightos.com/enterprise/terminal/pricing/。Freightos Terminal 的两种数据订阅，不与物流运费混计；Enterprise 需定制报价。"
         }
       ]
     },
@@ -25576,6 +25664,156 @@
           "old_price": "",
           "new_price": "H100 低至 $2.49/GPU-hour；模型按单张图片、输出视频秒数或输入字符数等型号对应单位计费",
           "note": "官方价目页 https://fal.ai/pricing。仅记录官网公开的 H100 低价及不同输出的计量边界。另一价区及多个模型使用各自费率，不能把 GPU 起步价用于计算输出价。"
+        }
+      ]
+    },
+    {
+      "name": "Railway",
+      "pricing_url": "https://railway.com/pricing",
+      "free_tier": "Free $0/月，含 $1/月用量，另有一次性试用积分",
+      "paid_price": "Hobby 每月最低 $5；Pro 每月最低 $20；两档最低额抵等额月度用量；企业定制",
+      "currency": "USD",
+      "billing": "月付最低额与实际用量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "用量超最低额时按实际用量，而非订阅费与已抵扣用量双重相加；计算与存储依据各自费率。",
+      "status": "verified",
+      "key": "APV-1026",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Hobby 每月最低 $5；Pro 每月最低 $20；两档最低额抵等额月度用量；企业定制",
+          "note": "官方价目页 https://railway.com/pricing。用量超最低额时按实际用量，而非订阅费与已抵扣用量双重相加；计算与存储依据各自费率。"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare Workers",
+      "pricing_url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "free_tier": "Free 有每天请求与每次 CPU 用量限制",
+      "paid_price": "Standard $5/月；额外请求 $0.30/百万次；额外 CPU $0.02/百万毫秒",
+      "currency": "USD",
+      "billing": "月订阅与超额请求、CPU 用量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "标准档月含 1000 万请求和 3000 万 CPU 毫秒。本条限 Workers 计算，KV、D1 与 R2 单独计费。",
+      "status": "verified",
+      "key": "APV-1027",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Standard $5/月；额外请求 $0.30/百万次；额外 CPU $0.02/百万毫秒",
+          "note": "官方价目页 https://developers.cloudflare.com/workers/platform/pricing/。标准档月含 1000 万请求和 3000 万 CPU 毫秒。本条限 Workers 计算，KV、D1 与 R2 单独计费。"
+        }
+      ]
+    },
+    {
+      "name": "Vercel",
+      "pricing_url": "https://vercel.com/pricing",
+      "free_tier": "Hobby $0/月，按官网使用政策",
+      "paid_price": "Pro $20/月，含 $20 资源用量抵扣；超额调用按资源费率；Enterprise 定制",
+      "currency": "USD",
+      "billing": "月订阅与额外资源用量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "仅核对公开套餐和抵扣额，额外席位、区域与用量费率看当前选择的资源。",
+      "status": "partial",
+      "key": "APV-1028",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Pro $20/月，含 $20 资源用量抵扣；超额调用按资源费率；Enterprise 定制",
+          "note": "官方价目页 https://vercel.com/pricing。仅核对公开套餐和抵扣额，额外席位、区域与用量费率看当前选择的资源。"
+        }
+      ]
+    },
+    {
+      "name": "Netlify",
+      "pricing_url": "https://www.netlify.com/pricing/",
+      "free_tier": "Free $0，含每月基本 credits",
+      "paid_price": "Personal $9/月；Pro $20/月（无限成员）；Enterprise 定制年付",
+      "currency": "USD",
+      "billing": "月度积分套餐，Enterprise 年付",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "这里采用当前公开 credit-based 档位。旧版账户可能仍有旧计费结构。超额服务按项目与资源类别计算。",
+      "status": "verified",
+      "key": "APV-1029",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Personal $9/月；Pro $20/月（无限成员）；Enterprise 定制年付",
+          "note": "官方价目页 https://www.netlify.com/pricing/。这里采用当前公开 credit-based 档位。旧版账户可能仍有旧计费结构。超额服务按项目与资源类别计算。"
+        }
+      ]
+    },
+    {
+      "name": "Pipedream Connect",
+      "pricing_url": "https://pipedream.com/pricing",
+      "free_tier": "Free 用于开发测试",
+      "paid_price": "Startup $150/月；Startup $99/月按年；External users 每新增 $2/月；额外使用 $0.012/credit",
+      "currency": "USD",
+      "billing": "月/年均有，连接用户和调用分别计量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "Startup 每月含前 100 个外部用户和 10000 credits。仅针对 Connect；Workflows 为独立产品。",
+      "status": "verified",
+      "key": "APV-1030",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Startup $150/月；Startup $99/月按年；External users 每新增 $2/月；额外使用 $0.012/credit",
+          "note": "官方价目页 https://pipedream.com/pricing。Startup 每月含前 100 个外部用户和 10000 credits。仅针对 Connect；Workflows 为独立产品。"
+        }
+      ]
+    },
+    {
+      "name": "n8n",
+      "pricing_url": "https://n8n.io/pricing/",
+      "free_tier": "云版可试用，自托管 Community 另有许可",
+      "paid_price": "Starter €20/月按年；Pro €50/月按年；Business €667/月按年",
+      "currency": "EUR",
+      "billing": "官网年度折算欧元",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "记录价目所示年度档。Business 标注自托管，执行数而非各工作流步骤计价；月付视图本次未核验。",
+      "status": "partial",
+      "key": "APV-1031",
+      "session": "20261130-R6-BILLING",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-BILLING",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Starter €20/月按年；Pro €50/月按年；Business €667/月按年",
+          "note": "官方价目页 https://n8n.io/pricing/。记录价目所示年度档。Business 标注自托管，执行数而非各工作流步骤计价；月付视图本次未核验。"
         }
       ]
     }

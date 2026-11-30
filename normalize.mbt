@@ -369,8 +369,7 @@ let price_codes : Array[String] = [
 ]
 
 ///|
-/// A written code and a currency sign must describe the same currency.
-fn detect_currency(s : String) -> Result[Currency, String] {
+fn currency_hints(s : String) -> Array[String] {
   let chars = s.to_array()
   let hints : Array[String] = []
   for i in 0..<chars.length() {
@@ -406,6 +405,13 @@ fn detect_currency(s : String) -> Result[Currency, String] {
       bare = bare.replace_all(old=mark, new="")
     }
   }
+  hints
+}
+
+///|
+/// A written code and a currency sign must describe the same currency.
+fn detect_currency(s : String) -> Result[Currency, String] {
+  let hints = currency_hints(s)
   if hints.length() > 1 ||
     (
       s.contains("¥") &&

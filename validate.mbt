@@ -33,9 +33,21 @@
 /// 可查，货币符号检查不适用；货币仍按官网所在市场记（USD；先例：
 /// Klarna 5.99% + $0.30/笔、Wise 0.24% 起均记 USD）。
 fn is_rate_only_price(paid_price : String) -> Bool {
-  paid_price.contains("%") &&
-  !paid_price.contains("$") &&
-  !paid_price.contains("¥")
+  if !paid_price.contains("%") ||
+    paid_price.contains("¥") ||
+    !currency_hints(paid_price).is_empty() {
+    return false
+  }
+  let mut previous = ' '
+  for ch in paid_price {
+    if ch == '%' && previous.is_ascii_digit() {
+      return true
+    }
+    if !ch.is_whitespace() {
+      previous = ch
+    }
+  }
+  false
 }
 
 ///|

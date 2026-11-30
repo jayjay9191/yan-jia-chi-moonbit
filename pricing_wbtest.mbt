@@ -803,3 +803,27 @@ test "evidence lines with no history says none" {
   }
   assert_true(found)
 }
+
+///|
+test "a service percentage cannot hide an explicit foreign currency" {
+  for
+    paid_price in [
+      "Plus €8/月 + 5% 手续费", "Plus £8/月 + 5% 手续费", "Plus ₹800/月 + 5% 手续费",
+      "Plus EUR 8/月 + 5% 手续费", "Plus SAR 30/月 + 5% 手续费",
+    ] {
+    let validated = validate_tools([{ ..valid_tool(), paid_price, }])
+    assert_eq(validated.length(), 1)
+    assert_true(validated[0].contains("没有 $ 符号"))
+  }
+}
+
+///|
+test "a percent sign requires a numeric rate to omit a currency marker" {
+  for
+    paid_price in [
+      "预留 % 手续费", "25 名客户，优惠 %", "平台费 3% 以内",
+    ] {
+    let validated = validate_tools([{ ..valid_tool(), paid_price, }])
+    assert_eq(validated.is_empty(), paid_price.has_prefix("平台费"))
+  }
+}

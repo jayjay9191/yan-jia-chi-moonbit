@@ -171,8 +171,8 @@ test "calendar validation observes month length and century leap rules" {
 ///|
 test "full history classification matches the six measured category counts" {
   let summary = trajectory_summary(all_tools())
-  assert_eq(summary.counts, [372, 239, 1, 3, 7, 432])
-  assert_eq(summary.counts.fold(init=0, (n, count) => n + count), 1054)
+  assert_eq(summary.counts, [372, 256, 1, 3, 7, 432])
+  assert_eq(summary.counts.fold(init=0, (n, count) => n + count), 1071)
 }
 
 ///|

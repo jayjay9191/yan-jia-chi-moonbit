@@ -375,3 +375,15 @@ Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/hel
 | [Recraft API](https://www.recraft.ai/pricing?tab=api) · [Photoroom](https://www.photoroom.com/pricing) | 按模型与输出计费，App 订阅单列。 |
 | [Tavily](https://docs.tavily.com/documentation/api-credits) · [Exa](https://exa.ai/pricing) | 每请求、每积分和超出结果数分别计量。 |
 | [E2B](https://e2b.dev/pricing) · [Neon](https://neon.com/pricing) | 平台费与算力用量分账，示例消费额不视为固定月费。 |
+
+### 业务规模与超量计费复查
+
+会话 `20261130-R6-BILLING` 复查 11 项已有记录并新增 6 项。当前共 1,031 项，完整核验 520、
+部分核验 227、未核验到 284，完整核验占 50.44%。累计 1,071 次变动观测。
+
+- BambooHR 的 25 人边界决定按组织还是按员工收费。台账按官方 FAQ 记录更精确的每员工报价，保留标题卡片的舍入口径说明。[BambooHR](https://www.bamboohr.com/pricing/)
+- OpenRouter 按模型扣推理余额，充值手续费和 BYOK 超额平台费分别记录。[OpenRouter](https://openrouter.ai/pricing)
+- Square 的基础套餐按地点收取，KDS/Kiosk 按设备。Flipdish 的报价用每门店口径，ChowNow 的部署与支付费用单列。[Square](https://squareup.com/us/en/point-of-sale/restaurants/pricing) · [Flipdish](https://www.flipdish.com/us/pricing) · [ChowNow](https://get.chownow.com/pricing/)
+- Railway 的月最低额包含用量，Cloudflare Workers 的标准档含请求和 CPU 配额，Pipedream Connect 的外部用户与调用独立计量。[Railway](https://railway.com/pricing) · [Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/) · [Pipedream](https://pipedream.com/pricing)
+
+纯百分比费率可以省略货币符号。校验要求百分号对应数字，已有币种标记的月费加手续费仍按带币种的报价校验。原有纯百分比账目继续通过。
