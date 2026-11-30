@@ -152,9 +152,29 @@ def main():
     assert "逐档核对" in glm and "71%" not in glm and "129%" not in glm
     assert "已下架，停止复核，保留历史" in run("trajectory", "Tabnine")
     summary = run("trajectory-summary")
-    for label, count in (("无变化", 370), ("新档位", 223), ("涨价", 1),
+    for label, count in (("无变化", 372), ("新档位", 239), ("涨价", 1),
                          ("降价", 3), ("下架", 7), ("未看到价", 432)):
         assert f"{label}：{count}" in summary
+    # Actual annual charges from dated publisher-ledger captures.
+    propstream = run("classes", "PropStream")
+    assert all(line in propstream for line in (
+        "Essentials | 2种写法 | 年付节省18%",
+        "Pro | 2种写法 | 年付节省17%",
+        "Elite | 2种写法 | 年付节省17%",
+        "矛盾/待核对：0",
+    )), propstream
+    helioscope = run("classes", "HelioScope")
+    assert all(line in helioscope for line in (
+        "Basic | 2种写法 | 年付节省15%", "Pro | 2种写法 | 年付节省15%",
+        "矛盾/待核对：0",
+    )), helioscope
+    nocodb = run("classes", "NocoDB")
+    assert all(line in nocodb for line in (
+        "Plus | 2种写法 | 年付节省20%", "Plus 无限席 | 2种写法 | 年付节省20%",
+        "Business | 2种写法 | 年付节省20%", "Business 无限席 | 2种写法 | 年付节省20%",
+        "Scale | 2种写法 | 年付节省17%", "矛盾/待核对：0",
+    )), nocodb
+    print("PASS official quotes preserve annual charges, licenses, and flat subscription scope")
     classes = run("classes", "Midjourney")
     assert "Midjourney：4类" in classes and classes.count("年付节省20%") == 4
     assert "矛盾/待核对：0" in classes
@@ -430,7 +450,7 @@ def main():
                  ("recheck-queue", "2026-02-30"),
                  ("trajectory-summary", "unexpected")):
         run(*args, success=False)
-    print("PASS measured trajectories, 1036 category counts, four plan classes, R1 evidence gap and top20 queue")
+    print("PASS measured trajectories, 1054 category counts, four plan classes, R1 evidence gap and top20 queue")
 
 
 def verify_recheck_agenda():

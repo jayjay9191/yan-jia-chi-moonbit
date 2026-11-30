@@ -359,3 +359,19 @@ Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/hel
 | APV-1011 · [NocoDB](https://nocodb.com/pricing) | 按席单价和九席封顶档并列，最低席位条件待进一步确认。 |
 | APV-1014 · [Resend](https://resend.com/pricing) | 交易邮件与营销邮件分别计价，超量按千封取整。 |
 | APV-1018 · [Upstash Redis](https://upstash.com/pricing/redis) | 基础命令、跨地域复制、存储和每库附加费分别计量。 |
+
+### API 与订阅报价复查
+
+会话 `20261130-R6-API` 复查 11 项旧记录并新增 7 项。当前共 1,025 项，完整核验 509、
+部分核验 230、未核验到 286，完整核验占 49.66%。累计 1,054 次变动观测。
+
+对同档月付和年付为每条报价分别标明档名和计量单位。CLI
+`classes PropStream` 对照三种订阅期限，`classes HelioScope` 保留每许可证范围，
+`classes NocoDB` 区分按席和无限席封顶价。三项作为复审脚本中可复跑的实际档位回归。
+
+| 对照 | 独立计费口径 |
+| --- | --- |
+| [Adobe Firefly](https://www.adobe.com/products/firefly/plans.html?country=US) · [Xero](https://www.xero.com/us/pricing-plans/) | 标准面价与限时首期优惠分别记录。 |
+| [Recraft API](https://www.recraft.ai/pricing?tab=api) · [Photoroom](https://www.photoroom.com/pricing) | 按模型与输出计费，App 订阅单列。 |
+| [Tavily](https://docs.tavily.com/documentation/api-credits) · [Exa](https://exa.ai/pricing) | 每请求、每积分和超出结果数分别计量。 |
+| [E2B](https://e2b.dev/pricing) · [Neon](https://neon.com/pricing) | 平台费与算力用量分账，示例消费额不视为固定月费。 |
