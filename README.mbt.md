@@ -15,6 +15,8 @@ python scripts/verify_review.py --seat-risk
 
 脚本逐席穷举可行预算，核对四种情景的金额与压力权重，同时检查 CLI 的 16 情景上限。[MoonBit 求解器](seat_plan.mbt) · [另一项实测：公开价目分档计费](#十一月验收复跑) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
 
+同一案例还重新排列情景与对应权重，核对加权方案、尾部风险和按情景输出。CI 另建空白工程，从 Mooncakes 安装 0.3.5，在 Native、JavaScript 和 Wasm GC 上运行随包提供的公开接口测试。
+
 ## 安装与最小示例
 
 按官方说明安装 MoonBit 工具链，源码复跑使用 `moonc` **1.0.0-rc1** 或更新版本。

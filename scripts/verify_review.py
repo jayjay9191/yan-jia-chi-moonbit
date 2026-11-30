@@ -454,12 +454,21 @@ def verify_cli_scenario_order(quote):
     robust = result["stress_tail_plan"]
     assert robust["annual_seats"] == reserve
     assert max(int(robust[key]) for key in ("baseline_numerator", "stress_numerator")) == worst
+    order = [2, 0, 3, 1]
+    shuffled = json.loads(run("seat-risk", "Pro", *(encode(demands[i]) for i in order[:2]),
+                              quote, "48000", "--scenario", encode(demands[order[2]]),
+                              "--scenario", encode(demands[order[3]]), "--monthly-cap", "8",
+                              "--scenario-weights", encode([baseline[i] for i in order]),
+                              "--tail-weight", "5", "--stress-weights", encode([stress[i] for i in order])))
+    assert shuffled["scenarios"] == [result["scenarios"][i] for i in order]
+    for key in ("annual_seats", "worst_regret", "weighted_plan", "stress_tail_plan"):
+        assert shuffled[key] == result[key], key
     extra = ("--scenario", encode(demands[2]))
     assert len(json.loads(run(*command, *(extra * 14)))["scenarios"]) == 16
     assert run(*command, *(extra * 15), success=False) == ""
     assert run(*command, "--scenario", "1,2", success=False) == ""
     print(f"PASS 4-scenario CLI: {expected} annual seats, worst regret {max(by_reserve[expected])} cents; "
-          "weights, exhaustive reserves and bounds 16/17 verified")
+          "weights, scenario permutation, exhaustive reserves and bounds 16/17 verified")
 
 
 if __name__ == "__main__":
