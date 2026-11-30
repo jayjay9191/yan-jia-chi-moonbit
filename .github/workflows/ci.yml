@@ -49,6 +49,20 @@ jobs:
         run: |
           export PATH="$HOME/.moon/bin:$PATH"
           moon test --target wasm-gc
+      - name: Test the independent pricing-validation module
+        working-directory: ecosystem/pricing-validation
+        run: |
+          export PATH="$HOME/.moon/bin:$PATH"
+          moon test --target native
+          moon test --target js
+          moon test --target wasm-gc
+          moon run --target js example
+          moon package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pricing-validation-module-0.1.0
+          path: ecosystem/pricing-validation/_build/publish/*.zip
+          if-no-files-found: error
       - name: Smoke test the published Mooncakes package
         run: |
           export PATH="$HOME/.moon/bin:$PATH"

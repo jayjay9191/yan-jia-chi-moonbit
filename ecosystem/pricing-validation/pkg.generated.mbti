@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jayjay9191/yan-jia-chi-validation"
+
+import {
+  "jayjay9191/yan-jia-chi-moonbit",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn assess(Array[@yan-jia-chi-moonbit.ToolPricing], min_records~ : Int32, min_verified_percent~ : Int32) -> Assessment raise AssessmentError
+
+// Errors
+#derive(@debug.Debug)
+pub suberror AssessmentError {
+  InvalidThreshold(String)
+}
+
+// Types and methods
+pub(all) struct Assessment {
+  total : Int32
+  verified : Int32
+  partial : Int32
+  unverified : Int32
+  missing_records : Int32
+  missing_verified : Int32
+  issues : Array[String]
+  ready : Bool
+}
+
+// Type aliases
+
+// Traits
