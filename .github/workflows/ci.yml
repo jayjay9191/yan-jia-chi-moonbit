@@ -51,8 +51,11 @@ jobs:
           moon test --target wasm-gc
       - name: Test the independent pricing-validation module
         working-directory: ecosystem/pricing-validation
+        env:
+          MOON_REGISTRY_API: "1"
         run: |
           export PATH="$HOME/.moon/bin:$PATH"
+          moon update
           moon test --target native
           moon test --target js
           moon test --target wasm-gc
