@@ -15,7 +15,7 @@ python scripts/verify_review.py --seat-risk
 
 结果表列出每档预算的年付预留、最坏额外成本和压力尾部方案。预算从 480 降到 240 美元后，年付预留从 **5 席**降到 **4 席**，最坏额外成本从 **180 美元**升到 **240 美元**。脚本逐席穷举核对两档结果，并检查 CLI 的 16 情景上限。[MoonBit 求解器](seat_plan.mbt) · [公开价目分档计费](#十一月验收复跑) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
 
-同一案例还重新排列情景与对应权重，核对加权方案、尾部风险和按情景输出。CI 另建空白工程，从 Mooncakes 安装 0.3.5，在 Native、JavaScript 和 Wasm GC 上运行随包提供的公开接口测试。
+同一案例还重新排列情景与对应权重，核对加权方案、尾部风险和按情景输出。CI 另建空白工程，从 Mooncakes 安装固定版本，在 Native、JavaScript 和 Wasm GC 上运行随包提供的公开接口测试。
 
 ## 安装与最小示例
 
@@ -37,7 +37,7 @@ moon run cmd/main -- budget 1 'USD 10/month' 'USD 96/year'
 [Mooncakes 模块页](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)
 
 ```sh
-moon add jayjay9191/yan-jia-chi-moonbit@0.3.5
+moon add jayjay9191/yan-jia-chi-moonbit@0.3.6
 ```
 
 ## 十一月验收复跑
@@ -61,7 +61,7 @@ v0.3.1 修正年度承诺与实际扣款周期的处理、按量存储费的识�
 计费周期须有完整单位，`USD 20/mo` 可计入固定预算，`USD 20/model` 会被拒绝。归一化测试覆盖这些易混输入。
 周付、日付及半月付款的报价会被固定月年预算拒绝。复跑也核对了月付套餐附带每周报告时的正常金额。
 去掉 `--quick` 可复跑历史结构化报价、GLM-5.1 案例，并使用 Node.js 比对 JavaScript 与原生 CLI 输出。
-[0.3.5 发布说明](https://github.com/jayjay9191/yan-jia-chi-moonbit/releases/tag/v0.3.5) · [持续集成](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml) · [智谱官方价目](https://docs.bigmodel.cn/cn/guide/start/pricing)
+[0.3.6 发布说明](https://github.com/jayjay9191/yan-jia-chi-moonbit/releases/tag/v0.3.6) · [持续集成](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml) · [智谱官方价目](https://docs.bigmodel.cn/cn/guide/start/pricing)
 
 ### 当前统计
 
@@ -821,7 +821,7 @@ moon run cmd/main -- budget 10 '$15/user/month' '$18/user/month'
 
 ## 范围与未完成事项（诚实写清）
 
-- 公开仓库已启用 CI，软件包版本为 [Mooncakes 0.3.5](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)。
+- 公开仓库已启用 CI，软件包版本为 [Mooncakes 0.3.6](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)。
 - **MoonBit 报名表已提交，初审驳回待重交**：2026-11-16 提交的两份报名表，
   本项目 2026-11-18 收到初审驳回：价格资料整理有参考价值，但申报范围内的
   MoonBit 工作被认为主要是静态查询、统计、基础字段校验和过期提醒，缺核心语义
