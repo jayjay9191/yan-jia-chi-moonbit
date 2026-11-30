@@ -571,6 +571,33 @@ test "seat planning rejects flat prices and incomplete or contradictory inputs" 
 }
 
 ///|
+test "seat planning matches integer enumeration around annual cent thresholds" {
+  let demand = [0, 2, 2, 2, 4, 4, 4, 4, 4, 7, 7, 12]
+  for year in [1L, 99L, 100L, 101L, 299L, 300L, 301L, 1199L, 1200L, 1201L] {
+    let costs = Array::makei(13, reserve => {
+      demand.fold(init=reserve.to_int64() * year, (total, requested) => {
+        total + (requested - reserve).max(0).to_int64() * 100L
+      })
+    })
+    let mut optimum = 0
+    for reserve in 1..<costs.length() {
+      if costs[reserve] < costs[optimum] {
+        optimum = reserve
+      }
+    }
+    let whole = year / 100L
+    let cents = (year % 100L).to_string()
+    let minor = if cents.length() == 1 { "0" + cents } else { cents }
+    let quote = "Pro $1/用户/月；Pro $\{whole}.\{minor}/用户/年"
+    let result = plan_seat_costs(quote, "Pro", demand)
+    assert_eq(
+      (result.annual_seats, result.best_total),
+      (optimum, costs[optimum]),
+    )
+  }
+}
+
+///|
 test "robust seat planning finds an interior minimum between demand breakpoints" {
   let quote = "Pro $10/用户/月；Pro $96/用户/年"
   let low = Array::make(12, 2)

@@ -79,17 +79,17 @@ fn seat_breakpoint_optimum(
   month : Int64,
   year : Int64,
 ) -> (Int32, Int64) {
-  // Between demand levels the cost is linear in reserved seats.
-  let mut reserved = 0
-  let mut best = seat_cost_at(demand, 0, month, year)
-  for candidate in demand {
-    let cost = seat_cost_at(demand, candidate, month, year)
-    if cost < best || (cost == best && candidate < reserved) {
-      best = cost
-      reserved = candidate
-    }
+  // The next annual seat replaces one monthly seat in each month above reserve.
+  // Stop at the first reserve where another seat cannot reduce total cost.
+  let break_even_months = year / month
+  let reserved = if break_even_months >= demand.length().to_int64() {
+    0
+  } else {
+    let descending = demand.copy()
+    descending.sort_by((a, b) => b.compare(a))
+    descending[break_even_months.to_int()]
   }
-  (reserved, best)
+  (reserved, seat_cost_at(demand, reserved, month, year))
 }
 
 ///|
