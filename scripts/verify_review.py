@@ -431,10 +431,10 @@ def verify_cli_scenario_order(quote):
     encode = lambda values: ",".join(map(str, values))
     baseline, stress = [4, 2, 1, 5], [1, 3, 5, 3]
     command = ("seat-risk", "Pro", encode(demands[0]), encode(demands[1]), quote)
-    result = json.loads(run(*command, "48000", "--scenario", encode(demands[2]),
-                            "--scenario-weights", encode(baseline), "--monthly-cap", "8",
-                            "--scenario", encode(demands[3]), "--tail-weight", "5",
-                            "--stress-weights", encode(stress)))
+    options = ("--scenario", encode(demands[2]), "--scenario", encode(demands[3]),
+               "--monthly-cap", "8", "--scenario-weights", encode(baseline),
+               "--tail-weight", "5", "--stress-weights", encode(stress))
+    result = json.loads(run(*command, "48000", *options))
     costs = [[6000 * reserve + 1000 * sum(max(0, d - reserve) for d in case)
               for reserve in range(12)] for case in demands]
     optima = list(map(min, costs))
@@ -467,8 +467,24 @@ def verify_cli_scenario_order(quote):
     assert len(json.loads(run(*command, *(extra * 14)))["scenarios"]) == 16
     assert run(*command, *(extra * 15), success=False) == ""
     assert run(*command, "--scenario", "1,2", success=False) == ""
+    tight = json.loads(run(*command, "24000", *options))
+    tight_worst, tight_reserve = min((max(by_reserve[r]), r) for r in (3, 4))
+    assert (tight["annual_seats"], int(tight["worst_regret"])) == (tight_reserve, tight_worst)
+    assert [int(row["regret"]) for row in tight["scenarios"]] == by_reserve[tight_reserve]
+    tight_stress = tight["stress_tail_plan"]
+    tight_tail, tail_reserve = min(
+        (max(tail_total(by_reserve[r], baseline), tail_total(by_reserve[r], stress)), r)
+        for r in (3, 4))
+    assert tight_stress["annual_seats"] == tail_reserve
+    assert max(int(tight_stress[key]) for key in ("baseline_numerator", "stress_numerator")) == tight_tail
     print(f"PASS 4-scenario CLI: {expected} annual seats, worst regret {max(by_reserve[expected])} cents; "
           "weights, scenario permutation, exhaustive reserves and bounds 16/17 verified")
+    print("\n相同需求与月付补位上限 8 席")
+    print("年付预算 | 年付预留 | 最坏额外成本 | 压力尾部方案预留")
+    for budget, plan in ((480, result), (240, tight)):
+        regret = int(plan["worst_regret"])
+        print(f"USD {budget}.00 | {plan['annual_seats']} 席 | "
+              f"USD {regret // 100}.{regret % 100:02d} | {plan['stress_tail_plan']['annual_seats']} 席")
 
 
 if __name__ == "__main__":
