@@ -4199,13 +4199,13 @@ test "generated: Ahrefs status" {
 test "generated: Moz status" {
   match @yan-jia-chi-moonbit.tool_by_name("Moz") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
-      assert_eq(t.reachable, "打不开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0263")
-      assert_eq(t.session, "20261115-H")
+      assert_eq(t.session, "20261130-R6-RECOVERY")
     }
     None => assert_true(false)
   }
@@ -5079,13 +5079,13 @@ test "generated: Userlike status" {
 test "generated: HelpCrunch status" {
   match @yan-jia-chi-moonbit.tool_by_name("HelpCrunch") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
-      assert_eq(t.reachable, "打不开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0318")
-      assert_eq(t.session, "20261115-G")
+      assert_eq(t.session, "20261130-R6-RECOVERY")
     }
     None => assert_true(false)
   }
@@ -6967,13 +6967,13 @@ test "generated: Dota Plus status" {
 test "generated: Boosteroid status" {
   match @yan-jia-chi-moonbit.tool_by_name("Boosteroid") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
-      assert_eq(t.reachable, "打不开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "EUR")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0436")
-      assert_eq(t.session, "20261115-N")
+      assert_eq(t.session, "20261130-R6-RECOVERY")
     }
     None => assert_true(false)
   }
@@ -8647,13 +8647,13 @@ test "generated: MarketMan status" {
 test "generated: xtraCHEF status" {
   match @yan-jia-chi-moonbit.tool_by_name("xtraCHEF") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
-      assert_eq(t.currency, "USD")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
+      assert_eq(t.currency, "")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0541")
-      assert_eq(t.session, "20261115-R")
+      assert_eq(t.session, "20261130-R6-RECOVERY")
     }
     None => assert_true(false)
   }
@@ -10839,13 +10839,13 @@ test "generated: Arcadia status" {
 test "generated: OhmConnect status" {
   match @yan-jia-chi-moonbit.tool_by_name("OhmConnect") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
-      assert_eq(t.currency, "USD")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
+      assert_eq(t.currency, "")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0678")
-      assert_eq(t.session, "20261115-V")
+      assert_eq(t.session, "20261130-R6-RECOVERY")
     }
     None => assert_true(false)
   }

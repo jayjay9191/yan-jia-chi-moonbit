@@ -337,3 +337,10 @@ Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/hel
 对首轮 404 的 28 条链接再次请求，26 条仍返回 404，另 2 条返回 403。对两次均为 404 的台账记录写入“未看到价”轨迹。无历史报价的条目标记“打不开”，已有报价的条目保留其核验当日的报价状态。403 无法据此确定价目表是否有效。
 
 新增的 7 条先按标准化产品名和域名查重，分配 APV-1001 至 APV-1007，再记录发布方的持久定价链接与计费说明。[Zed](https://zed.dev/pricing) · [Greptile](https://www.greptile.com/pricing) · [Firecrawl](https://www.firecrawl.dev/pricing) · [Granola](https://www.granola.ai/pricing) · [Tally](https://tally.so/pricing) · [Langfuse](https://langfuse.com/pricing) · [Obsidian](https://obsidian.md/pricing)
+
+
+### 404 链接补查
+
+对 5 条记录定位到替代官方入口，新增会话 `20261130-R6-RECOVERY`。Moz 已补齐公开套餐，HelpCrunch 与 Boosteroid 补齐部分报价。Toast 仍提供 xtraCHEF 两档，当前页面未展示单独金额。OhmConnect 官网确认平台于 10 月 31 日关闭，记为下架。两条失效报价从当前完整核验移到历史轨迹，保留原始金额。
+
+当日最终状态为 1,007 条，其中完整核验 488 条、部分核验 225 条、未核验到 294 条，累计轨迹 1,013 条。[Moz](https://moz.com/products/pro/pricing) · [HelpCrunch](https://docs.helpcrunch.com/en/getting-started/how-to-start-or-change-your-helpcrunch-subscription) · [Boosteroid](https://help.boosteroid.com/en/content/what-tariff-plans-do-you-have) · [xtraCHEF](https://pos.toasttab.com/products/xtrachef/) · [OhmConnect](https://www.ohmconnect.com/)

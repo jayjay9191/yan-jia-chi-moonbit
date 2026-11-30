@@ -8188,19 +8188,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "未打开页面，未见免费版",
+      "billing": "月/年均有",
+      "currency": "USD",
+      "free_tier": "部分档提供试用",
       "name": "Moz",
-      "note": "moz.com 域名被抓取策略拦截，定价页打不开；第三方转述的 Moz Pro 价未采纳",
-      "paid_price": "",
-      "pricing_url": "https://moz.com/products/moz-pro",
-      "reachable": "打不开",
-      "status": "unverified",
+      "note": "新版官网同时列月付价、年付月均额及首年实际扣款。保留首年标注，不用四舍五入后的月均价乘 12，也不把首年价写成续费价。",
+      "paid_price": "Starter $49/月；Standard $99/月或首年 $950；Medium $179/月或首年 $1719；Large $299/月或首年 $2868；Enterprise 询价",
+      "pricing_url": "https://moz.com/products/pro/pricing",
+      "reachable": "能打开",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0263",
-      "session": "20261115-H",
+      "session": "20261130-R6-RECOVERY",
       "history": [
         {
           "date": "2026-11-16",
@@ -8217,6 +8217,14 @@
           "old_price": "",
           "new_price": "",
           "note": "两次访问 https://moz.com/products/moz-pro 均返回 HTTP 404，无法核对当日价格。原报价与原核验日期保留。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-RECOVERY",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Starter $49/月；Standard $99/月或首年 $950；Medium $179/月或首年 $1719；Large $299/月或首年 $2868；Enterprise 询价",
+          "note": "替代官方入口 https://moz.com/products/pro/pricing。新版官网同时列月付价、年付月均额及首年实际扣款。保留首年标注，不用四舍五入后的月均价乘 12，也不把首年价写成续费价。"
         }
       ]
     },
@@ -9382,19 +9390,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "页面打不开，免费版未知",
+      "billing": "月/年均有",
+      "currency": "USD",
+      "free_tier": "14 天试用",
       "name": "HelpCrunch",
-      "note": "两次打开均 404（www 与 apex 两个地址）；第三方一致转述 Basic $15（$12 年付）、Pro $25（$20 年付）、Unlimited $620（$495 年付）未采纳。",
-      "paid_price": "",
-      "pricing_url": "https://www.helpcrunch.com/pricing/",
-      "reachable": "打不开",
-      "status": "unverified",
+      "note": "新价页恢复访问。月付基准来自 https://docs.helpcrunch.com/en/getting-started/how-to-start-or-change-your-helpcrunch-subscription。邮件量和 AI 附加量使报价可变，未确认完整年付报价。",
+      "paid_price": "Basic $15/成员/月起；Pro $25/成员/月起；Unlimited $620/月（不限成员）；年付预付，官网帮助说明年付优惠 20%",
+      "pricing_url": "https://helpcrunch.com/pricing.html",
+      "reachable": "能打开",
+      "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0318",
-      "session": "20261115-G",
+      "session": "20261130-R6-RECOVERY",
       "history": [
         {
           "date": "2026-11-16",
@@ -9411,6 +9419,14 @@
           "old_price": "",
           "new_price": "",
           "note": "两次访问 https://www.helpcrunch.com/pricing/ 均返回 HTTP 404，无法核对当日价格。原报价与原核验日期保留。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-RECOVERY",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Basic $15/成员/月起；Pro $25/成员/月起；Unlimited $620/月（不限成员）；年付预付，官网帮助说明年付优惠 20%",
+          "note": "替代官方入口 https://helpcrunch.com/pricing.html。新价页恢复访问。月付基准来自 https://docs.helpcrunch.com/en/getting-started/how-to-start-or-change-your-helpcrunch-subscription。邮件量和 AI 附加量使报价可变，未确认完整年付报价。"
         }
       ]
     },
@@ -12143,19 +12159,19 @@
       "history": []
     },
     {
-      "billing": "",
-      "currency": "",
+      "billing": "按月、半年或年（按档）",
+      "currency": "EUR",
       "free_tier": "未见",
       "name": "Boosteroid",
-      "note": "定价页未找到；价格只显示欧元（Ultra €16.89/月、€89.89/12 个月；Ultra Pro €74.89/6 个月、€134.89/12 个月），按规则 € 专属定价按未核验到处理。",
-      "paid_price": "",
-      "pricing_url": "https://boosteroid.com/pricing",
-      "reachable": "打不开",
-      "status": "unverified",
+      "note": "Ultra 两套续费周期来自 2026-09-15 官宣 https://boosteroid.com/blog/2026/09/15/boosteroid-price-structure-changes-unlimited-gaming-stays/。现行帮助页仍列相符起价。Ultra+WOT 的两种实付金额未完整看到。",
+      "paid_price": "Ultra €16.89/1个月或 €89.89/12个月；Ultra Pro €74.89/6个月或 €134.89/12个月；Ultra+WOT 官方帮助显示 €14.98/月起",
+      "pricing_url": "https://help.boosteroid.com/en/content/what-tariff-plans-do-you-have",
+      "reachable": "能打开",
+      "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0436",
-      "session": "20261115-N",
+      "session": "20261130-R6-RECOVERY",
       "history": [
         {
           "date": "2026-11-16",
@@ -12172,6 +12188,14 @@
           "old_price": "",
           "new_price": "",
           "note": "两次访问 https://boosteroid.com/pricing 均返回 HTTP 404，无法核对当日价格。原报价与原核验日期保留。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-RECOVERY",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Ultra €16.89/1个月或 €89.89/12个月；Ultra Pro €74.89/6个月或 €134.89/12个月；Ultra+WOT 官方帮助显示 €14.98/月起",
+          "note": "替代官方入口 https://help.boosteroid.com/en/content/what-tariff-plans-do-you-have。Ultra 两套续费周期来自 2026-09-15 官宣 https://boosteroid.com/blog/2026/09/15/boosteroid-price-structure-changes-unlimited-gaming-stays/。现行帮助页仍列相符起价。Ultra+WOT 的两种实付金额未完整看到。"
         }
       ]
     },
@@ -14389,19 +14413,19 @@
       "history": []
     },
     {
-      "billing": "按月",
-      "currency": "USD",
+      "billing": "",
+      "currency": "",
       "free_tier": "未见",
       "name": "xtraCHEF",
-      "note": "直接打开遇 429，价格取自 Toast 官方支持页 support.toasttab.com（xtraCHEF 为 Toast 产品）。",
-      "paid_price": "Essentials $179/门店/月；Pro $279/门店/月",
-      "pricing_url": "https://www.xtrachef.com/pricing/",
+      "note": "原定价 URL 两次返回 404。Toast 的现行 xtraCHEF 介绍及 https://pos.toasttab.com/pricing 显示 Essentials 与 Pro，未找到这两档单独可订购金额。旧价保留在轨迹。",
+      "paid_price": "",
+      "pricing_url": "https://pos.toasttab.com/products/xtrachef/",
       "reachable": "能打开",
-      "status": "verified",
+      "status": "unverified",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0541",
-      "session": "20261115-R",
+      "session": "20261130-R6-RECOVERY",
       "history": [
         {
           "date": "2026-11-30",
@@ -14410,6 +14434,14 @@
           "old_price": "Essentials $179/门店/月；Pro $279/门店/月",
           "new_price": "",
           "note": "两次访问 https://www.xtrachef.com/pricing/ 均返回 HTTP 404，无法核对当日价格。原报价与原核验日期保留。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-RECOVERY",
+          "change": "未看到价",
+          "old_price": "Essentials $179/门店/月；Pro $279/门店/月",
+          "new_price": "",
+          "note": "替代官方入口 https://pos.toasttab.com/products/xtrachef/。原定价 URL 两次返回 404。Toast 的现行 xtraCHEF 介绍及 https://pos.toasttab.com/pricing 显示 Essentials 与 Pro，未找到这两档单独可订购金额。旧价保留在轨迹。"
         }
       ]
     },
@@ -17551,19 +17583,19 @@
       ]
     },
     {
-      "billing": "无订阅费",
-      "currency": "USD",
-      "free_tier": "完全免费：参与节电活动赚取现金、奖品与礼品卡，年均约 $150–$300 奖励",
+      "billing": "",
+      "currency": "",
+      "free_tier": "平台已关闭",
       "name": "OhmConnect",
-      "note": "无付费定价，全免费（加入免费，靠节电奖励返现）；德州零售售电业务已退出、客户转至 Direct Energy；本次未能直接打开官网页（限流）",
-      "paid_price": "$0",
-      "pricing_url": "https://ohmconnect.com/pricing",
+      "note": "官网公告平台于 2026-10-31 关闭。旧免费记录保留在轨迹；当前无可购买方案。",
+      "paid_price": "",
+      "pricing_url": "https://www.ohmconnect.com/",
       "reachable": "能打开",
-      "status": "verified",
+      "status": "unverified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0678",
-      "session": "20261115-V",
+      "session": "20261130-R6-RECOVERY",
       "history": [
         {
           "date": "2026-11-16",
@@ -17580,6 +17612,14 @@
           "old_price": "$0",
           "new_price": "",
           "note": "两次访问 https://ohmconnect.com/pricing 均返回 HTTP 404，无法核对当日价格。原报价与原核验日期保留。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-RECOVERY",
+          "change": "下架",
+          "old_price": "$0",
+          "new_price": "",
+          "note": "替代官方入口 https://www.ohmconnect.com/。官网公告平台于 2026-10-31 关闭。旧免费记录保留在轨迹；当前无可购买方案。"
         }
       ]
     },
