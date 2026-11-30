@@ -8122,19 +8122,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "月付",
       "currency": "USD",
-      "free_tier": "免费试用：1 个演示项目，每天 10 份报告",
+      "free_tier": "免费账户可限量使用 SEO 工具",
       "name": "Semrush",
-      "note": "定价页已打开，主档位（SEO/Starter/Pro+/Advanced）价格卡 JS 渲染未见金额；仅附加功能价可见，第三方转述的主档价未采纳",
-      "paid_price": "附加功能：Additional Users $45/月起，Lead Generation $90/月，Base Report $10/月，Pro Report $20/月",
-      "pricing_url": "https://semrush.com/pricing/",
+      "note": "仅对照 SEO Toolkit 的常规月付及额外席位。Semrush One、其他工具组合和年付不纳入本次金额。额外席位见 https://www.semrush.com/kb/1409-user-management。",
+      "paid_price": "SEO Toolkit Pro $139.95/月；Guru $249.95/月；Business $499.95/月；额外用户分别为 $45、$80、$100/席/月",
+      "pricing_url": "https://www.semrush.com/kb/1547-seo-toolkit-pricing-and-plans",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0261",
-      "session": "20261115-H",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-15",
@@ -8151,6 +8151,14 @@
           "old_price": "附加功能：Additional Users $45/月起，Lead Generation $90/月，Base Report $10/月，Pro Report $20/月",
           "new_price": "附加功能：Additional Users $45/月起，Lead Generation $90/月，Base Report $10/月，Pro Report $20/月",
           "note": "复核：复核：https://semrush.com/pricing/ 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（附加功能：Additional Users $45/月起，Lead Generation $90/月，Base Report $10/月，Pro Report $20/月）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "附加功能：Additional Users $45/月起，Lead Generation $90/月，Base Report $10/月，Pro Report $20/月",
+          "new_price": "SEO Toolkit Pro $139.95/月；Guru $249.95/月；Business $499.95/月；额外用户分别为 $45、$80、$100/席/月",
+          "note": "官方价目页 https://www.semrush.com/kb/1547-seo-toolkit-pricing-and-plans。仅对照 SEO Toolkit 的常规月付及额外席位。Semrush One、其他工具组合和年付不纳入本次金额。额外席位见 https://www.semrush.com/kb/1409-user-management。"
         }
       ]
     },
@@ -8498,19 +8506,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "年付",
       "currency": "USD",
-      "free_tier": "Free 免费版（每天 5 次关键词查询；新账号首 10 天为 Free+）",
+      "free_tier": "价目页仅列付费的 SEO + AI 套餐",
       "name": "Mangools",
-      "note": "官网 /pricing 返回 404，定价页需登录后查看；起步价 $37.70/月见官网域名对比页；Basic/Premium/Agency 各档价未核验到，官方帮助中心称价格因国家而异",
-      "paid_price": "起步价 $37.70/月起",
-      "pricing_url": "https://mangools.com/compare/surfer-seo",
+      "note": "仅采用官网明确标出的年度实际扣款。未折扣价是对照值，本次未实际确认按月结算额；地区可能影响价格，见 https://help.mangools.com/en/articles/17450706-mangools-plans-compared-what-each-plan-includes。",
+      "paid_price": "Basic $452.40/年；Premium $632.40/年；Agency $1172.40/年",
+      "pricing_url": "https://mangools.com/plans-and-pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0277",
-      "session": "20261115-H",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-15",
@@ -8527,6 +8535,14 @@
           "old_price": "起步价 $37.70/月起",
           "new_price": "起步价 $37.70/月起",
           "note": "复核：复核：https://mangools.com/compare/surfer-seo 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（起步价 $37.70/月起）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "起步价 $37.70/月起",
+          "new_price": "Basic $452.40/年；Premium $632.40/年；Agency $1172.40/年",
+          "note": "官方价目页 https://mangools.com/plans-and-pricing。仅采用官网明确标出的年度实际扣款。未折扣价是对照值，本次未实际确认按月结算额；地区可能影响价格，见 https://help.mangools.com/en/articles/17450706-mangools-plans-compared-what-each-plan-includes。"
         }
       ]
     },
@@ -8654,19 +8670,19 @@
       "history": []
     },
     {
-      "billing": "未注明",
+      "billing": "月/年均有，部分档另含一次设置费",
       "currency": "USD",
-      "free_tier": "页面未注明免费档",
+      "free_tier": "官方帮助列出 Free 档，新开户页同时提供 14 天试用",
       "name": "AWeber",
-      "note": "定价页已打开，仅见功能对比表，付费档价格卡未在抓取文本中显示；页面附加信息仅写 Price: 15.00 USD，未注明档位与周期，未采纳为档位价",
-      "paid_price": "起价 $15.00（页面底部附加信息仅写 Price: 15.00 USD，未注明档位与按月/按年）",
+      "note": "Lite/Plus 的 500–150000 人阶梯见价目页底部；此处只收录 500 人示例。Unlimited 依据 https://docs.aweber.com/getting-started-with-aweber/aweber-information/how-much-does-aweber-cost。 Done For You 设置费为页面促销项，当前页列 $79、原价 $599。",
+      "paid_price": "500 名订阅者时 Lite $15/月或 $150/年；Plus $30/月或 $240/年；Unlimited $899/月；Done For You 年付折算 $20/月，另收设置费",
       "pricing_url": "https://www.aweber.com/pricing.htm",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0284",
-      "session": "20261115-H",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -8675,6 +8691,14 @@
           "old_price": "",
           "new_price": "起价 $15.00（页面底部附加信息仅写 Price: 15.00 USD，未注明档位与按月/按年）",
           "note": "复核：首次核验到价（部分）：来源 https://www.aweber.com/pricing.htm，今日提取文本中档位金额均未显示，仅页面底部附加信息写 Price: 15.00 USD，未注明对应档位与计费周期；仅作部分核验，升级为部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "起价 $15.00（页面底部附加信息仅写 Price: 15.00 USD，未注明档位与按月/按年）",
+          "new_price": "500 名订阅者时 Lite $15/月或 $150/年；Plus $30/月或 $240/年；Unlimited $899/月；Done For You 年付折算 $20/月，另收设置费",
+          "note": "官方价目页 https://www.aweber.com/pricing.htm。Lite/Plus 的 500–150000 人阶梯见价目页底部；此处只收录 500 人示例。Unlimited 依据 https://docs.aweber.com/getting-started-with-aweber/aweber-information/how-much-does-aweber-cost。 Done For You 设置费为页面促销项，当前页列 $79、原价 $599。"
         }
       ]
     },
@@ -9431,19 +9455,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "有免费版（页面标题 Free Live Chat；免费额度本页文本未见）",
+      "billing": "年付折算月价",
+      "currency": "USD",
+      "free_tier": "Free 包含 5 个客服席位",
       "name": "JivoChat",
-      "note": "2026-11-15 打开官网：档位价均在图片/JS 中，抓取文本无任何 $ 金额（页内查找 $28 无结果）；第三方一致转述 Free $0、Basic $28、Professional $42、Enterprise $56/人/月（年付）、AI Agent $69/人/月，未采纳。",
-      "paid_price": "",
+      "note": "本次只录入同一英语价目页明确标注为按年付款的常规报价，其他地域或月度支付报价未复核。AI Agent 与 AI Assistant 分列。",
+      "paid_price": "Basic、Professional、Enterprise 年付折算分别 $28、$42、$56/客服席/月；AI Agent $69/客服席/月（年付）；AI Assistant 附加模块 $13/月（年付）",
       "pricing_url": "https://www.jivochat.com/pricing/",
       "reachable": "能打开",
-      "status": "unverified",
+      "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0319",
-      "session": "20261115-G",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -9452,6 +9476,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：复核：jivochat.com/pricing/ 今日提取文本仅为功能对比表，无任何金额；未看到价，原价与 verified_at 不动。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Basic、Professional、Enterprise 年付折算分别 $28、$42、$56/客服席/月；AI Agent $69/客服席/月（年付）；AI Assistant 附加模块 $13/月（年付）",
+          "note": "官方价目页 https://www.jivochat.com/pricing/。本次只录入同一英语价目页明确标注为按年付款的常规报价，其他地域或月度支付报价未复核。AI Agent 与 AI Assistant 分列。"
         }
       ]
     },
@@ -10577,19 +10609,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "未见免费版（页面未提及）",
+      "billing": "年付折算月价",
+      "currency": "USD",
+      "free_tier": "官网提供预约演示，未列免费正式套餐",
       "name": "15Five",
-      "note": "官方定价页已打开，但只见到三档功能对比表，档名与金额均未在抓取到的文本中出现（价格卡片 JS 渲染或缺失）。",
-      "paid_price": "",
+      "note": "报价页三档均标注按用户计费和年付，额外服务以单独报价为准。",
+      "paid_price": "Engage $4/用户/月、Perform $11/用户/月、Total Platform $16/用户/月，均按年扣款",
       "pricing_url": "https://www.15five.com/pricing",
       "reachable": "能打开",
-      "status": "unverified",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0368",
-      "session": "20261115-M",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -10598,6 +10630,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：复核：www.15five.com/pricing 今日提取文本仅为功能对比表，档位名称与金额均未显示；未看到价，原价与 verified_at 不动。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Engage $4/用户/月、Perform $11/用户/月、Total Platform $16/用户/月，均按年扣款",
+          "note": "官方价目页 https://www.15five.com/pricing。报价页三档均标注按用户计费和年付，额外服务以单独报价为准。"
         }
       ]
     },
@@ -10660,19 +10700,19 @@
       ]
     },
     {
-      "billing": "按年计费（年付最高省 24%）",
+      "billing": "年付",
       "currency": "USD",
-      "free_tier": "未见免费版（页面未提及）",
+      "free_tier": "官网提供试用，未列永久免费档",
       "name": "JazzHR",
-      "note": "官方定价页明确见到两档年价：Hero $1,000/年、Pro $5,508/年；功能比较表处另见 $3,480/年一档，按三档顺序应为 Plus，但该处未标注档名，未采信为定论。只核验到两档，第三档未确认。",
-      "paid_price": "Hero $1,000/年，Pro $5,508/年；比较表另见 $3,480/年一档（按顺序应为 Plus，但该处未标注档名，未采信）",
+      "note": "以价目页的具名套餐比较区所列年度扣款为准。当前未确认月付切换结果，较早的官方博客示例与当前价目不同。",
+      "paid_price": "Hero $1000/年；Plus $3480/年；Pro $5508/年",
       "pricing_url": "https://www.jazzhr.com/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0371",
-      "session": "20261115-M",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-15",
@@ -10689,6 +10729,14 @@
           "old_price": "Hero $1,000/年，Pro $5,508/年；比较表另见 $3,480/年一档（按顺序应为 Plus，但该处未标注档名，未采信）",
           "new_price": "Hero $1,000/年，Pro $5,508/年；比较表另见 $3,480/年一档（按顺序应为 Plus，但该处未标注档名，未采信）",
           "note": "复核：复核：https://www.jazzhr.com/pricing 今日重开，页面显示 Hero $1,000/年、Plus $3,480/年、Pro $5,508/年，与记录价一致，无变化；记录价未采信 Plus $3,480 一档、非完整价目表，维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "Hero $1,000/年，Pro $5,508/年；比较表另见 $3,480/年一档（按顺序应为 Plus，但该处未标注档名，未采信）",
+          "new_price": "Hero $1000/年；Plus $3480/年；Pro $5508/年",
+          "note": "官方价目页 https://www.jazzhr.com/pricing。以价目页的具名套餐比较区所列年度扣款为准。当前未确认月付切换结果，较早的官方博客示例与当前价目不同。"
         }
       ]
     },
@@ -12931,19 +12979,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "月/年均有",
       "currency": "USD",
-      "free_tier": "无免费版（7 天试用 + 50 条免费线索）",
+      "free_tier": "官网提供试用，未列永久 Free 套餐",
       "name": "PropStream",
-      "note": "直接打开官网定价页，三档 Essentials/Pro/Elite 价目卡片 JS 渲染未见金额；只核验到起步价“Plans From $99/mo”（官网搜索片段）及附加价 Investor Outreach $70/月、文档 $5/份、加席 $30/人；第三方一致转述 $99/$199/$699 未采纳。",
-      "paid_price": "起步价 $99/月起",
+      "note": "年付使用官网标注的账单总额，限时积分促销不计为常规折扣。",
+      "paid_price": "Essentials $99/月或 $972/年；Pro $199/月或 $1980/年；Elite $699/月或 $6996/年；额外成员在页中标 $30/人/月",
       "pricing_url": "https://www.propstream.com/pricing",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0472",
-      "session": "20261115-P",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -12952,6 +13000,14 @@
           "old_price": "起步价 $99/月起",
           "new_price": "起步价 $99/月起",
           "note": "复核：复核：https://www.propstream.com/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（起步价 $99/月起）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "起步价 $99/月起",
+          "new_price": "Essentials $99/月或 $972/年；Pro $199/月或 $1980/年；Elite $699/月或 $6996/年；额外成员在页中标 $30/人/月",
+          "note": "官方价目页 https://www.propstream.com/pricing。年付使用官网标注的账单总额，限时积分促销不计为常规折扣。"
         }
       ]
     },
@@ -12972,19 +13028,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "月付，另有年度承诺",
       "currency": "USD",
-      "free_tier": "无免费版（7 天试用）",
+      "free_tier": "官网提供免费试用",
       "name": "BatchLeads",
-      "note": "直接打开官网定价页，Professional $349/月、Scale $749/月可见；Growth 档金额页面文本未见（官网博客片段写 Growth $119/月，未直接在定价页文本中见到）；Enterprise 定制价；附加 Dialer AI $89/月、Reia AI $19/月。",
-      "paid_price": "Professional $349/月；Scale $749/月",
+      "note": "分别采录月付和附加项。年付切换仅核对到折扣提示，未据此计算年度账单。首三月促销另算。",
+      "paid_price": "Growth $119/月；Professional $349/月；Scale $749/月；Enterprise 走定制年约；Dialer AI $89/月、Reia AI $19/月",
       "pricing_url": "https://batchleads.io/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0474",
-      "session": "20261115-P",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -12993,6 +13049,14 @@
           "old_price": "Professional $349/月；Scale $749/月",
           "new_price": "Professional $349/月；Scale $749/月",
           "note": "复核：复核：https://batchleads.io/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Professional $349/月；Scale $749/月）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "Professional $349/月；Scale $749/月",
+          "new_price": "Growth $119/月；Professional $349/月；Scale $749/月；Enterprise 走定制年约；Dialer AI $89/月、Reia AI $19/月",
+          "note": "官方价目页 https://batchleads.io/pricing。分别采录月付和附加项。年付切换仅核对到折扣提示，未据此计算年度账单。首三月促销另算。"
         }
       ]
     },
@@ -13029,19 +13093,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "月付，每单元计费",
       "currency": "USD",
-      "free_tier": "无免费版（试用未见，页面导向演示/销售报价）",
+      "free_tier": "官网提供联系销售入口",
       "name": "AppFolio",
-      "note": "直接打开官网定价页，页面文本无档位价，只在 Additional Details 结构化数据中见 Price: 1.49 USD；只核验到 Core 起步价 $1.49/单元/月；Plus/Max（第三方一致称 $3.20/$5.00）未在直接打开的页面文本中见到，不采纳。",
-      "paid_price": "Core 起步价 $1.49/单元/月",
-      "pricing_url": "https://appfolio.com/pricing",
+      "note": "官网注明每档存在最低支出或单元数限制，只给出 Core 的 50 单元最低量，具体实际最低结算金额未公开。",
+      "paid_price": "Core $1.49/单元/月（最低 50 单元）；Plus $3.20/单元/月；Max $5/单元/月",
+      "pricing_url": "https://www.appfolio.com/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0477",
-      "session": "20261115-P",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -13050,6 +13114,14 @@
           "old_price": "Core 起步价 $1.49/单元/月",
           "new_price": "Core 起步价 $1.49/单元/月",
           "note": "复核：复核：https://appfolio.com/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Core 起步价 $1.49/单元/月）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "Core 起步价 $1.49/单元/月",
+          "new_price": "Core $1.49/单元/月（最低 50 单元）；Plus $3.20/单元/月；Max $5/单元/月",
+          "note": "官方价目页 https://www.appfolio.com/pricing。官网注明每档存在最低支出或单元数限制，只给出 Core 的 50 单元最低量，具体实际最低结算金额未公开。"
         }
       ]
     },
@@ -13166,19 +13238,19 @@
       "history": []
     },
     {
-      "billing": "按月",
+      "billing": "月付，每单元计费，另含一次实施费",
       "currency": "USD",
-      "free_tier": "页面未注明免费档",
+      "free_tier": "官网提供演示，未列永久免费档",
       "name": "Propertyware",
-      "note": "直接打开官网定价页确认，三档 Basic/Plus/Premium 均只列功能、无金额，页底写“Pricing is variable based on your selections. Please contact Propertyware for pricing details.”；仅 Enterprise/API 附加费 $1/单元/月可见；第三方转述 $1.00/$1.50/$2.00 未采纳。",
-      "paid_price": "Enterprise/API 附加 $1/单元/月（加到任意套餐）；主套餐 Basic/Plus/Premium 均为联系销售，无金额",
+      "note": "计费单元按 50 个递增；筛查与支付交易附加费另算。三个最低额及实施费丢失会影响对比，故同档记录。",
+      "paid_price": "Basic $1/单元/月（最低 $250/月）；Plus $1.50（最低 $350/月）；Premium $2（最低 $450/月）；实施费为月订阅价的 2 倍；Enterprise/API 附加 $1/单元/月",
       "pricing_url": "https://www.propertyware.com/pricing/",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0485",
-      "session": "20261115-P",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -13187,6 +13259,14 @@
           "old_price": "",
           "new_price": "Enterprise/API 附加 $1/单元/月（加到任意套餐）；主套餐 Basic/Plus/Premium 均为联系销售，无金额",
           "note": "复核：首次核验到价（部分）：来源 https://www.propertyware.com/pricing/，今日提取文本中主套餐 Basic/Plus/Premium 均为联系销售，仅脚注写 Enterprise/API 附加 $1/单元/月（加到任意套餐）；仅作部分核验，升级为部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "Enterprise/API 附加 $1/单元/月（加到任意套餐）；主套餐 Basic/Plus/Premium 均为联系销售，无金额",
+          "new_price": "Basic $1/单元/月（最低 $250/月）；Plus $1.50（最低 $350/月）；Premium $2（最低 $450/月）；实施费为月订阅价的 2 倍；Enterprise/API 附加 $1/单元/月",
+          "note": "官方价目页 https://www.propertyware.com/pricing/。计费单元按 50 个递增；筛查与支付交易附加费另算。三个最低额及实施费丢失会影响对比，故同档记录。"
         }
       ]
     },
@@ -17135,19 +17215,19 @@
       ]
     },
     {
-      "billing": "",
-      "currency": "",
-      "free_tier": "有免费试用（学术/非营利免费 Pro，官网帮助中心）",
+      "billing": "月/年均有，每许可证计费",
+      "currency": "USD",
+      "free_tier": "提供免费试用，未列永久免费套餐",
       "name": "HelioScope",
-      "note": "官网定价页已打开确认：只列档位功能、无金额（第三方转述 $159/$259 未采纳）",
-      "paid_price": "",
-      "pricing_url": "https://www.helioscope.com/pricing",
+      "note": "现行官方站点替代旧域名；Basic 与 Pro 每许可证含 1 用户、每月 10 个项目，页面也展示年付年度限额。",
+      "paid_price": "Basic $159/许可证/月或 $1620/许可证/年；Pro $259/许可证/月或 $2640/许可证/年；Enterprise 定制",
+      "pricing_url": "https://helioscope.aurorasolar.com/pricing/",
       "reachable": "能打开",
-      "status": "unverified",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-15",
+      "verified_at": "2026-11-30",
       "key": "APV-0662",
-      "session": "20261115-V",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -17156,6 +17236,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：官网定价页已打开核实但金额未渲染：https://www.helioscope.com/pricing 对比表只显示档位结构（Basic/Pro/Enterprise，每许可 1 用户、每月 10 个项目，设计上限 1.25/5/30 MW），价格单元格为空；多家第三方评测一致转述 Basic $159/许可/月、Pro $259/许可/月（年付 $1,620/$2,640），按诚实红线不以第三方价冒充官网价，故仍记未看到价。官方帮助中心仅确认 Basic 设计上限由 500 kW 升至 1.25 MW、Pro 至 5 MW，无金额。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Basic $159/许可证/月或 $1620/许可证/年；Pro $259/许可证/月或 $2640/许可证/年；Enterprise 定制",
+          "note": "官方价目页 https://helioscope.aurorasolar.com/pricing/。现行官方站点替代旧域名；Basic 与 Pro 每许可证含 1 用户、每月 10 个项目，页面也展示年付年度限额。"
         }
       ]
     },
@@ -18013,19 +18101,19 @@
       ]
     },
     {
-      "billing": "按月（年付 9 折）",
+      "billing": "年付折算月价",
       "currency": "USD",
-      "free_tier": "30 天免费试用（Pro 功能，限 250 单）",
+      "free_tier": "30 天试用",
       "name": "OptimoRoute",
-      "note": "第三方一致转述官网价：Lite $39/司机/月、Pro $49/司机/月，年付 9 折；本次未能直接打开官网页（限流），未采纳",
-      "paid_price": "$35.10/司机/月起",
-      "pricing_url": "https://optimoroute.com/pricing",
+      "note": "以公开价目展示的司机计费与付款周期为准；月付档面价未公示。",
+      "paid_price": "Lite $35.10/司机/月、Pro $44.10/司机/月，均按年付款；Custom 定制",
+      "pricing_url": "https://optimoroute.com/pricing/",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0693",
-      "session": "20261115-W",
+      "session": "20261130-R6-OFFICIAL",
       "history": [
         {
           "date": "2026-11-16",
@@ -18034,6 +18122,14 @@
           "old_price": "",
           "new_price": "$35.10/司机/月起",
           "note": "复核：首次核验到价：官网定价页 https://optimoroute.com/pricing/（browser.open）示例写明 Pro 方案“5 drivers x $49 / driver = $245 per month”，年付 9 折；官网多篇指南写明 Lite 档年付 $35.10/司机/月（月付 $39），三档为 Lite/Pro/Custom（订单上限 700/1,000/1,000+）；官网旧文另有 $17.10/$19 的说法，与现行价矛盾、不采用。完整三档价目表未在定价页文本中显示，故只升部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "$35.10/司机/月起",
+          "new_price": "Lite $35.10/司机/月、Pro $44.10/司机/月，均按年付款；Custom 定制",
+          "note": "官方价目页 https://optimoroute.com/pricing/。以公开价目展示的司机计费与付款周期为准；月付档面价未公示。"
         }
       ]
     },
@@ -24942,6 +25038,281 @@
           "old_price": "",
           "new_price": "Sync Standard $5/用户/月或年付折算 $4/用户/月；Sync Plus $10/用户/月或年付折算 $8/用户/月；Publish $10/站点/月或年付折算 $8/站点/月；Catalyst 一次 $25；可选 Commercial $50/用户/年",
           "note": "首次入库，官方来源 https://obsidian.md/pricing。Sync 两档见 https://obsidian.md/sync。商业支持许可证是自愿购买，基础应用无需付费。"
+        }
+      ]
+    },
+    {
+      "name": "CodeRabbit",
+      "pricing_url": "https://www.coderabbit.ai/pricing",
+      "free_tier": "Free 主要含 PR 摘要，交互额度以当前页面为准",
+      "paid_price": "Essentials $30/开发者/月或年付折算 $24；Team $60/开发者/月或年付折算 $48；Advanced年付折算 $72/开发者/月；Agent 单独 $1/credit",
+      "currency": "USD",
+      "billing": "月/年均有，Agent 按量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "Essentials 与 Team 月付来自同页 FAQ。仅录入本次确认的主要订阅和 Agent 单价，安全扫描为独立按量产品。",
+      "status": "partial",
+      "key": "APV-1008",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Essentials $30/开发者/月或年付折算 $24；Team $60/开发者/月或年付折算 $48；Advanced年付折算 $72/开发者/月；Agent 单独 $1/credit",
+          "note": "官方价目页 https://www.coderabbit.ai/pricing。Essentials 与 Team 月付来自同页 FAQ。仅录入本次确认的主要订阅和 Agent 单价，安全扫描为独立按量产品。"
+        }
+      ]
+    },
+    {
+      "name": "Gumloop",
+      "pricing_url": "https://www.gumloop.com/pricing",
+      "free_tier": "官网提供 Pro 14 天试用",
+      "paid_price": "Pro $37/月起，基础档每月 20000 credits；Enterprise 定制",
+      "currency": "USD",
+      "billing": "月付，按所需积分级别扩容",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "附加积分、各阶梯和模型执行可能影响最终金额。此处只确认公开起价与基础配额。",
+      "status": "partial",
+      "key": "APV-1009",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Pro $37/月起，基础档每月 20000 credits；Enterprise 定制",
+          "note": "官方价目页 https://www.gumloop.com/pricing。附加积分、各阶梯和模型执行可能影响最终金额。此处只确认公开起价与基础配额。"
+        }
+      ]
+    },
+    {
+      "name": "Apify",
+      "pricing_url": "https://apify.com/pricing",
+      "free_tier": "Free $0，含 $5 平台用量额度",
+      "paid_price": "Starter $19/月，Scale $199/月，Business $999/月；三个套餐超量计算单价分别 $0.20、$0.16、$0.13/CU；Enterprise 定制；标准年度订阅价减 10%",
+      "currency": "USD",
+      "billing": "月/年均有，额外用量单列",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "订阅费与预付用量额度按官网定义区分，官网年付说明 https://docs.apify.com/account/subscription-changes。具体 Actor 的事件价另计。",
+      "status": "verified",
+      "key": "APV-1010",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Starter $19/月，Scale $199/月，Business $999/月；三个套餐超量计算单价分别 $0.20、$0.16、$0.13/CU；Enterprise 定制；标准年度订阅价减 10%",
+          "note": "官方价目页 https://apify.com/pricing。订阅费与预付用量额度按官网定义区分，官网年付说明 https://docs.apify.com/account/subscription-changes。具体 Actor 的事件价另计。"
+        }
+      ]
+    },
+    {
+      "name": "NocoDB",
+      "pricing_url": "https://nocodb.com/pricing",
+      "free_tier": "Free $0，3 个编辑者席位，1000 条记录",
+      "paid_price": "Plus $15/席/月或年付折算 $12，无限席版本月付 $135 或年付折算 $108/月；Business $30/席/月或年付折算 $24，无限席月付 $270 或年付折算 $216/月；Scale $54/席/月或年付折算 $45",
+      "currency": "USD",
+      "billing": "月/年均有，每席位计费",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "云版 Plus/Business 的无限席套餐等于 9 个付费席。这里收录云托管档，企业及自托管部署条件单看价目切页。 Scale 的不同图块存在最低席位提示差异，本记录保留按席单价，结算最低席位需要向官方确认。",
+      "status": "partial",
+      "key": "APV-1011",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Plus $15/席/月或年付折算 $12，无限席版本月付 $135 或年付折算 $108/月；Business $30/席/月或年付折算 $24，无限席月付 $270 或年付折算 $216/月；Scale $54/席/月或年付折算 $45",
+          "note": "官方价目页 https://nocodb.com/pricing。云版 Plus/Business 的无限席套餐等于 9 个付费席。这里收录云托管档，企业及自托管部署条件单看价目切页。 Scale 的不同图块存在最低席位提示差异，本记录保留按席单价，结算最低席位需要向官方确认。"
+        }
+      ]
+    },
+    {
+      "name": "Turso",
+      "pricing_url": "https://turso.tech/pricing",
+      "free_tier": "Free $0，网站列出的使用配额按月计算",
+      "paid_price": "Developer 年付折算 $4.99/月；Scaler 年付折算 $24.92/月；Pro 年付折算 $416.58/月；Enterprise 定制；超出配额的存储分别 $0.75、$0.50、$0.45/GB",
+      "currency": "USD",
+      "billing": "年付折算月价，额外用量单列",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "官网卡片有月付切换但此记录只收录已确认的年付折算，按行、同步和流量的超量价格见源页。",
+      "status": "partial",
+      "key": "APV-1012",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Developer 年付折算 $4.99/月；Scaler 年付折算 $24.92/月；Pro 年付折算 $416.58/月；Enterprise 定制；超出配额的存储分别 $0.75、$0.50、$0.45/GB",
+          "note": "官方价目页 https://turso.tech/pricing。官网卡片有月付切换但此记录只收录已确认的年付折算，按行、同步和流量的超量价格见源页。"
+        }
+      ]
+    },
+    {
+      "name": "Meilisearch Cloud",
+      "pricing_url": "https://www.meilisearch.com/pricing",
+      "free_tier": "自托管开源版无许可证费用；云版 14 天试用",
+      "paid_price": "Cloud 示例 XS 由实例 $14.88/月和 32 GiB 磁盘 $5.28/月构成，合计 $20.16/月；公开起价约 $20/月；出网 $0.15/GB；企业定制",
+      "currency": "USD",
+      "billing": "按月实例、磁盘和出网用量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "官网当期计算器默认地区。实例价随地区变化，单独计价项不得忽略。",
+      "status": "partial",
+      "key": "APV-1013",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Cloud 示例 XS 由实例 $14.88/月和 32 GiB 磁盘 $5.28/月构成，合计 $20.16/月；公开起价约 $20/月；出网 $0.15/GB；企业定制",
+          "note": "官方价目页 https://www.meilisearch.com/pricing。官网当期计算器默认地区。实例价随地区变化，单独计价项不得忽略。"
+        }
+      ]
+    },
+    {
+      "name": "Resend Email API",
+      "pricing_url": "https://resend.com/pricing",
+      "free_tier": "交易邮件 Free $0/月，3000 封/月",
+      "paid_price": "Transactional Pro $20/月、Scale $90/月，公开超量均 $0.90/1000 封；Custom 定制",
+      "currency": "USD",
+      "billing": "月付，按邮件包超量加收",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "仅为交易邮件产品，Marketing 与入站自动化独立计费。超量以每 1000 封为结算阶梯。",
+      "status": "verified",
+      "key": "APV-1014",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Transactional Pro $20/月、Scale $90/月，公开超量均 $0.90/1000 封；Custom 定制",
+          "note": "官方价目页 https://resend.com/pricing。仅为交易邮件产品，Marketing 与入站自动化独立计费。超量以每 1000 封为结算阶梯。"
+        }
+      ]
+    },
+    {
+      "name": "Svix Webhooks",
+      "pricing_url": "https://www.svix.com/pricing/",
+      "free_tier": "Free $0，包括 50000 条消息/月",
+      "paid_price": "Basic $20/月；Professional $490/月；Enterprise 定制",
+      "currency": "USD",
+      "billing": "月付，付费档另有按消息用量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "只录入 Webhooks 基础订阅额，付费档超量与生产订阅附加项查价目表。重试不计为新增消息。",
+      "status": "partial",
+      "key": "APV-1015",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Basic $20/月；Professional $490/月；Enterprise 定制",
+          "note": "官方价目页 https://www.svix.com/pricing/。只录入 Webhooks 基础订阅额，付费档超量与生产订阅附加项查价目表。重试不计为新增消息。"
+        }
+      ]
+    },
+    {
+      "name": "Inngest",
+      "pricing_url": "https://www.inngest.com/pricing",
+      "free_tier": "Free 套餐在达到额度后暂停执行",
+      "paid_price": "Pro $99/月；Business $499/月；Enterprise 定制；Pro 的执行量超额按阶梯从 $0.000050 到 $0.000015/次",
+      "currency": "USD",
+      "billing": "月付，超出额度另计",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "执行、并发和附加项各自有计量，金额以公开的订阅和执行量阶梯为基础。",
+      "status": "verified",
+      "key": "APV-1016",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Pro $99/月；Business $499/月；Enterprise 定制；Pro 的执行量超额按阶梯从 $0.000050 到 $0.000015/次",
+          "note": "官方价目页 https://www.inngest.com/pricing。执行、并发和附加项各自有计量，金额以公开的订阅和执行量阶梯为基础。"
+        }
+      ]
+    },
+    {
+      "name": "Trigger.dev Cloud",
+      "pricing_url": "https://trigger.dev/pricing",
+      "free_tier": "Free $0/月，含 $5/月运行额度",
+      "paid_price": "Hobby $10/月、Pro $50/月并含等额月度额度；Enterprise 定制；运行费 $0.25/10000 次，计算时长按机型费率另计",
+      "currency": "USD",
+      "billing": "月付，任务启动和计算时长分别计量",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "Small 1x 公价 $0.0000338/秒，任务运行费与时长分别计。Pro 部分资源超量另加。",
+      "status": "verified",
+      "key": "APV-1017",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "Hobby $10/月、Pro $50/月并含等额月度额度；Enterprise 定制；运行费 $0.25/10000 次，计算时长按机型费率另计",
+          "note": "官方价目页 https://trigger.dev/pricing。Small 1x 公价 $0.0000338/秒，任务运行费与时长分别计。Pro 部分资源超量另加。"
+        }
+      ]
+    },
+    {
+      "name": "Upstash Redis",
+      "pricing_url": "https://upstash.com/pricing/redis",
+      "free_tier": "免费 1 库，250 MB、每月 500000 命令",
+      "paid_price": "按量 $0.20/100000 命令；Fixed $10/月起，读区域 $5/区域；Prod Pack $200/库/月；按量存储 $0.25/GB",
+      "currency": "USD",
+      "billing": "月付或按命令、储存用量计费",
+      "student_discount": "未见",
+      "reachable": "能打开",
+      "verified_at": "2026-11-30",
+      "note": "限 Redis 产品。Global 写操作向读区域复制时另计命令。Fixed 由固定档大小决定，保留起价口径。",
+      "status": "verified",
+      "key": "APV-1018",
+      "session": "20261130-R6-OFFICIAL",
+      "history": [
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-OFFICIAL",
+          "change": "新档位",
+          "old_price": "",
+          "new_price": "按量 $0.20/100000 命令；Fixed $10/月起，读区域 $5/区域；Prod Pack $200/库/月；按量存储 $0.25/GB",
+          "note": "官方价目页 https://upstash.com/pricing/redis。限 Redis 产品。Global 写操作向读区域复制时另计命令。Fixed 由固定档大小决定，保留起价口径。"
         }
       ]
     }

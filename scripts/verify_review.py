@@ -152,7 +152,7 @@ def main():
     assert "逐档核对" in glm and "71%" not in glm and "129%" not in glm
     assert "已下架，停止复核，保留历史" in run("trajectory", "Tabnine")
     summary = run("trajectory-summary")
-    for label, count in (("无变化", 370), ("新档位", 200), ("涨价", 1),
+    for label, count in (("无变化", 370), ("新档位", 223), ("涨价", 1),
                          ("降价", 3), ("下架", 7), ("未看到价", 432)):
         assert f"{label}：{count}" in summary
     classes = run("classes", "Midjourney")
@@ -430,7 +430,7 @@ def main():
                  ("recheck-queue", "2026-02-30"),
                  ("trajectory-summary", "unexpected")):
         run(*args, success=False)
-    print("PASS measured trajectories, 1013 category counts, four plan classes, R1 evidence gap and top20 queue")
+    print("PASS measured trajectories, 1036 category counts, four plan classes, R1 evidence gap and top20 queue")
 
 
 def verify_recheck_agenda():

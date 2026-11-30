@@ -4170,10 +4170,10 @@ test "generated: Semrush status" {
       assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0261")
-      assert_eq(t.session, "20261115-H")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -4426,10 +4426,10 @@ test "generated: Mangools status" {
       assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0277")
-      assert_eq(t.session, "20261115-H")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -4535,13 +4535,13 @@ test "generated: GetResponse status" {
 test "generated: AWeber status" {
   match @yan-jia-chi-moonbit.tool_by_name("AWeber") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0284")
-      assert_eq(t.session, "20261115-H")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -5095,13 +5095,13 @@ test "generated: HelpCrunch status" {
 test "generated: JivoChat status" {
   match @yan-jia-chi-moonbit.tool_by_name("JivoChat") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0319")
-      assert_eq(t.session, "20261115-G")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -5879,13 +5879,13 @@ test "generated: Culture Amp status" {
 test "generated: 15Five status" {
   match @yan-jia-chi-moonbit.tool_by_name("15Five") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0368")
-      assert_eq(t.session, "20261115-M")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -5930,10 +5930,10 @@ test "generated: JazzHR status" {
       assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按年")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0371")
-      assert_eq(t.session, "20261115-M")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -7543,13 +7543,13 @@ test "generated: BiggerPockets status" {
 test "generated: PropStream status" {
   match @yan-jia-chi-moonbit.tool_by_name("PropStream") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0472")
-      assert_eq(t.session, "20261115-P")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -7578,10 +7578,10 @@ test "generated: BatchLeads status" {
       assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0474")
-      assert_eq(t.session, "20261115-P")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -7626,10 +7626,10 @@ test "generated: AppFolio status" {
       assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0477")
-      assert_eq(t.session, "20261115-P")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -7751,13 +7751,13 @@ test "generated: Rentec Direct status" {
 test "generated: Propertyware status" {
   match @yan-jia-chi-moonbit.tool_by_name("Propertyware") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0485")
-      assert_eq(t.session, "20261115-P")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -10583,13 +10583,13 @@ test "generated: Aurora Solar status" {
 test "generated: HelioScope status" {
   match @yan-jia-chi-moonbit.tool_by_name("HelioScope") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "未核验到")
-      assert_eq(t.currency, "")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "")
-      assert_eq(t.verified_at, "2026-11-15")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0662")
-      assert_eq(t.session, "20261115-V")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -11079,13 +11079,13 @@ test "generated: Circuit status" {
 test "generated: OptimoRoute status" {
   match @yan-jia-chi-moonbit.tool_by_name("OptimoRoute") {
     Some(t) => {
-      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
       assert_eq(t.currency, "USD")
       assert_eq(t.reachable, "能打开")
-      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
-      assert_eq(t.verified_at, "2026-11-16")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-0693")
-      assert_eq(t.session, "20261115-W")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }
@@ -16110,6 +16110,182 @@ test "generated: Obsidian status" {
       assert_eq(t.verified_at, "2026-11-30")
       assert_eq(t.key, "APV-1007")
       assert_eq(t.session, "20261130-R6-EXT")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: CodeRabbit status" {
+  match @yan-jia-chi-moonbit.tool_by_name("CodeRabbit") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1008")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Gumloop status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Gumloop") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1009")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Apify status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Apify") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1010")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: NocoDB status" {
+  match @yan-jia-chi-moonbit.tool_by_name("NocoDB") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "月/年")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1011")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Turso status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Turso") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1012")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Meilisearch Cloud status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Meilisearch Cloud") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "按月")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1013")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Resend Email API status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Resend Email API") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1014")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Svix Webhooks status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Svix Webhooks") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "部分核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1015")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Inngest status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Inngest") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1016")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Trigger.dev Cloud status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Trigger.dev Cloud") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1017")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
+    }
+    None => assert_true(false)
+  }
+}
+
+///|
+test "generated: Upstash Redis status" {
+  match @yan-jia-chi-moonbit.tool_by_name("Upstash Redis") {
+    Some(t) => {
+      assert_eq(@yan-jia-chi-moonbit.status_text(t.status), "已核验")
+      assert_eq(t.currency, "USD")
+      assert_eq(t.reachable, "能打开")
+      assert_eq(@yan-jia-chi-moonbit.billing_category(t.billing), "其他")
+      assert_eq(t.verified_at, "2026-11-30")
+      assert_eq(t.key, "APV-1018")
+      assert_eq(t.session, "20261130-R6-OFFICIAL")
     }
     None => assert_true(false)
   }

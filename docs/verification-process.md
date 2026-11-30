@@ -344,3 +344,18 @@ Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/hel
 对 5 条记录定位到替代官方入口，新增会话 `20261130-R6-RECOVERY`。Moz 已补齐公开套餐，HelpCrunch 与 Boosteroid 补齐部分报价。Toast 仍提供 xtraCHEF 两档，当前页面未展示单独金额。OhmConnect 官网确认平台于 10 月 31 日关闭，记为下架。两条失效报价从当前完整核验移到历史轨迹，保留原始金额。
 
 当日最终状态为 1,007 条，其中完整核验 488 条、部分核验 225 条、未核验到 294 条，累计轨迹 1,013 条。[Moz](https://moz.com/products/pro/pricing) · [HelpCrunch](https://docs.helpcrunch.com/en/getting-started/how-to-start-or-change-your-helpcrunch-subscription) · [Boosteroid](https://help.boosteroid.com/en/content/what-tariff-plans-do-you-have) · [xtraCHEF](https://pos.toasttab.com/products/xtrachef/) · [OhmConnect](https://www.ohmconnect.com/)
+
+### 公开报价复查
+
+会话 `20261130-R6-OFFICIAL` 回到 12 项既有记录的官方价目，并新增 11 项。完整核验由 488 增至 499，部分核验由 225 增至 228，未核验到由 294 降至 291。工具总数由 1,007 增至 1,018，历史轨迹由 1,013 增至 1,036，完整核验占 49.02%。每次复查保留旧报价与来源。
+
+| 记录 | 本次核对的特殊条件 |
+| --- | --- |
+| APV-0284 · [AWeber](https://www.aweber.com/pricing.htm) | Lite、Plus 按订阅者数量调整金额。台账给出 500 人档并链接完整阶梯。 |
+| APV-0472 · [PropStream](https://www.propstream.com/pricing) | 三档分别记录月费和年度实际扣款，限时积分另列。 |
+| APV-0485 · [Propertyware](https://www.propertyware.com/pricing/) | 单元费、最低月费和一次实施费共同决定账单。 |
+| APV-0662 · [HelioScope](https://helioscope.aurorasolar.com/pricing/) | 新官方入口确认月付、年付及许可证对应的项目额度。 |
+| APV-1010 · [Apify](https://apify.com/pricing) | 月订阅、预付额度、超量单价和年付折扣分别记录。 |
+| APV-1011 · [NocoDB](https://nocodb.com/pricing) | 按席单价和九席封顶档并列，最低席位条件待进一步确认。 |
+| APV-1014 · [Resend](https://resend.com/pricing) | 交易邮件与营销邮件分别计价，超量按千封取整。 |
+| APV-1018 · [Upstash Redis](https://upstash.com/pricing/redis) | 基础命令、跨地域复制、存储和每库附加费分别计量。 |
