@@ -274,3 +274,129 @@ pub fn recheck_queue(
   })
   items.iter().take(20).to_array()
 }
+
+///|
+#derive(ToJson)
+pub(all) struct ReviewAssignment {
+  key : String
+  name : String
+  pricing_url : String
+  scheduled_on : String
+  review_by : String?
+  reason : String
+}
+
+///|
+#derive(ToJson)
+pub(all) struct ReviewAgenda {
+  due_count : Int32
+  gap_count : Int32
+  archive_count : Int32
+  deferred_count : Int32
+  late_count : Int32
+  assignments : Array[ReviewAssignment]
+}
+
+///|
+/// Schedule due observations by review deadline and stable record key.
+/// Invalid evidence or future verification dates get manual review first.
+pub fn recheck_agenda(
+  tools : Array[ToolPricing],
+  start_date : String,
+  end_date : String,
+  daily_capacity : Int32,
+  include_gaps~ : Bool = false,
+) -> ReviewAgenda raise PricingAnalysisError {
+  let start = date_to_days(start_date)
+  let end = date_to_days(end_date)
+  if start < 0 || end < start || daily_capacity < 1 {
+    raise InvalidAnalysis(
+      "复核计划需要有效起止日期和正整数的每日容量",
+    )
+  }
+  let ids : Map[String, Bool] = Map([])
+  let due : Array[(Int32?, ToolPricing)] = []
+  let gaps : Array[ToolPricing] = []
+  let mut archive_count = 0
+  for tool in tools {
+    if ids.contains(tool.key) {
+      raise InvalidAnalysis("复核记录键重复：" + tool.key)
+    }
+    ids[tool.key] = true
+    let history = tool.history.filter(event => {
+      !is_valid_date(event.date) || event.date <= start_date
+    })
+    let trajectory = Some(analyze_trajectory({ ..tool, history, })) catch {
+      _ => None
+    }
+    if trajectory is Some(report) && report.status.contains("已下架") {
+      archive_count += 1
+      continue
+    }
+    let verified = date_to_days(tool.verified_at)
+    if trajectory is None || verified < 0 || verified > start {
+      due.push((None, tool))
+    } else if verified + STALE_DAYS <= end {
+      due.push((Some(verified + STALE_DAYS), tool))
+    } else if include_gaps &&
+      !(tool.status is Verified) &&
+      !tool.pricing_url.is_empty() &&
+      tool.reachable == "能打开" {
+      gaps.push(tool)
+    }
+  }
+  due.sort_by((a, b) => {
+    let by_deadline = a.0.unwrap_or(-1).compare(b.0.unwrap_or(-1))
+    if by_deadline == 0 {
+      a.1.key.compare(b.1.key)
+    } else {
+      by_deadline
+    }
+  })
+  gaps.sort_by((a, b) => {
+    let a_priority = if a.status is VerifiedPartial { 0 } else { 1 }
+    let b_priority = if b.status is VerifiedPartial { 0 } else { 1 }
+    if a_priority == b_priority {
+      a.key.compare(b.key)
+    } else {
+      a_priority.compare(b_priority)
+    }
+  })
+  let slots = (end - start + 1).to_int64() * daily_capacity.to_int64()
+  let candidates = due.length() + gaps.length()
+  let amount = candidates.to_int64().min(slots).to_int()
+  let mut late_count = 0
+  let assignments = Array::makei(amount, i => {
+    let (deadline, tool) = if i < due.length() {
+      due[i]
+    } else {
+      (None, gaps[i - due.length()])
+    }
+    let day = start + i / daily_capacity
+    if deadline is Some(date) && day > date {
+      late_count += 1
+    }
+    {
+      key: tool.key,
+      name: tool.name,
+      pricing_url: tool.pricing_url,
+      scheduled_on: days_to_date(day),
+      review_by: deadline.map(days_to_date),
+      reason: if i >= due.length() {
+        "evidence-gap"
+      } else if deadline is None {
+        "manual-evidence"
+      } else {
+        "review-due"
+      },
+    }
+  })
+  {
+    due_count: due.length(),
+    gap_count: gaps.length(),
+    archive_count,
+    deferred_count: candidates - amount,
+    late_count,
+    assignments,
+  }
+}

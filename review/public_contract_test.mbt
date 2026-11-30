@@ -621,3 +621,27 @@ test "precise token costing rejects unpriced requests after a valid zero-cost li
   }
   assert_true(denied)
 }
+
+///|
+test "published review agenda keeps scheduling dates and due dates separate" {
+  let source = @lib.tool_by_name("Tana").unwrap()
+  let first = { ..source, key: "a", verified_at: "2026-11-01", history: [], }
+  let second = { ..first, key: "b", }
+  let result = @lib.recheck_agenda(
+    [second, first],
+    "2026-12-01",
+    "2026-12-02",
+    1,
+  )
+  assert_eq(
+    (result.due_count, result.deferred_count, result.late_count),
+    (2, 0, 1),
+  )
+  assert_eq(
+    result.assignments.map(row => (row.key, row.scheduled_on, row.review_by)),
+    [
+      ("a", "2026-12-01", Some("2026-12-01")),
+      ("b", "2026-12-02", Some("2026-12-01")),
+    ],
+  )
+}

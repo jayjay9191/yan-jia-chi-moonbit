@@ -187,6 +187,96 @@ test "review queue has a hard limit and a deterministic tie break" {
 }
 
 ///|
+test "review agenda respects daily capacity, deadlines and archive separation" {
+  let sample = trajectory_tool("Tana")
+  let tool = { ..sample, history: [], }
+  let a = { ..tool, key: "a", verified_at: "2026-11-01", }
+  let b = { ..a, key: "b", }
+  let c = { ..tool, key: "c", verified_at: "2026-11-02", }
+  let later = { ..tool, key: "d", verified_at: "2026-11-30", }
+  let archived = {
+    ..tool,
+    key: "z",
+    history: [history_event("下架", "$10/月", "")],
+  }
+  let plan = recheck_agenda(
+    [c, later, b, archived, a],
+    "2026-12-01",
+    "2026-12-02",
+    1,
+  )
+  assert_eq(plan.due_count, 3)
+  assert_eq(plan.archive_count, 1)
+  assert_eq(plan.deferred_count, 1)
+  assert_eq(plan.late_count, 1)
+  assert_eq(
+    plan.assignments.map(row => (row.key, row.scheduled_on, row.review_by)),
+    [
+      ("a", "2026-12-01", Some("2026-12-01")),
+      ("b", "2026-12-02", Some("2026-12-01")),
+    ],
+  )
+  assert_eq(plan.assignments[0].pricing_url, sample.pricing_url)
+}
+
+///|
+test "review agenda fills spare slots with reachable gaps and prioritizes unknown dates" {
+  let tool = {
+    ..trajectory_tool("Tana"),
+    verified_at: "2026-11-25",
+    history: [],
+    reachable: "能打开",
+  }
+  let missing = { ..tool, key: "a", status: Unverified, }
+  let partial = { ..tool, key: "b", status: VerifiedPartial, }
+  let dated = { ..tool, key: "c", verified_at: "2026-11-01", }
+  let future = { ..tool, key: "d", verified_at: "2026-12-02", }
+  let blocked = { ..missing, key: "e", reachable: "受限", }
+  let rows = [missing, blocked, dated, future, partial]
+  let schedule = recheck_agenda(
+    rows,
+    "2026-12-01",
+    "2026-12-02",
+    2,
+    include_gaps=true,
+  )
+  assert_eq(schedule.due_count, 2)
+  assert_eq(schedule.gap_count, 2)
+  assert_eq(schedule.deferred_count, 0)
+  assert_eq(schedule.late_count, 0)
+  assert_eq(schedule.assignments.map(row => (row.key, row.reason)), [
+    ("d", "manual-evidence"),
+    ("c", "review-due"),
+    ("b", "evidence-gap"),
+    ("a", "evidence-gap"),
+  ])
+  assert_eq(
+    Json(
+      recheck_agenda(
+        rows.rev(),
+        "2026-12-01",
+        "2026-12-02",
+        2,
+        include_gaps=true,
+      ),
+    ),
+    Json(schedule),
+  )
+  let duplicate = Ok(
+    recheck_agenda([missing, missing], "2026-12-01", "2026-12-01", 1),
+  ) catch {
+    err => Err(err)
+  }
+  assert_true(duplicate is Err(_))
+  let future_archive = {
+    ..dated,
+    history: [history_event("下架", "$10/月", "", date="2026-12-03")],
+  }
+  let as_of = recheck_agenda([future_archive], "2026-12-01", "2026-12-02", 1)
+  assert_eq((as_of.due_count, as_of.archive_count), (1, 0))
+}
+
+///|
 test "queue prioritizes older checks and price-change history" {
   let tool = trajectory_tool("Tana")
   let old = { ..tool, key: "old", verified_at: "2026-10-01", history: [], }

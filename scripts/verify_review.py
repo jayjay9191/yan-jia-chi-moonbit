@@ -1,6 +1,7 @@
 """Exercise the public CLI and measured second-review cases."""
 import argparse
 import json
+from datetime import date, timedelta
 from decimal import Decimal
 import re
 from pathlib import Path
@@ -125,6 +126,7 @@ def verify_real_storage_pricing():
 
 def main():
     verify_real_quote_chain()
+    verify_recheck_agenda()
     verify_annual_contract_cashflow()
     verify_real_storage_pricing()
     for quote in ("USD 20/month billed weekly", "USD 20/月每周扣款"):
@@ -424,6 +426,57 @@ def main():
                  ("trajectory-summary", "unexpected")):
         run(*args, success=False)
     print("PASS measured trajectories, 945 category counts, four plan classes, R1 evidence gap and top20 queue")
+
+
+def verify_recheck_agenda():
+    tools = json.loads((ROOT / "data/pricing.json").read_bytes())["tools"]
+    start, end = date(2026, 11, 30), date(2026, 12, 8)
+    archives, due, gaps = [], [], []
+    for tool in tools:
+        seen = set()
+        archived = False
+        for event in sorted(tool["history"], key=lambda item: item["date"]):
+            if date.fromisoformat(event["date"]) > start:
+                continue
+            session = event["session"].strip()
+            if not session or session in seen:
+                continue
+            seen.add(session)
+            if event["change"] == "下架":
+                archived = True
+            elif event["change"] != "未看到价" and event["new_price"].strip():
+                archived = False
+        verified = date.fromisoformat(tool["verified_at"])
+        if archived:
+            archives.append(tool)
+        elif verified > start or verified + timedelta(days=30) <= end:
+            due.append((None if verified > start else verified + timedelta(days=30), tool))
+        elif tool["status"] != "verified" and tool["reachable"] == "能打开" and tool["pricing_url"]:
+            gaps.append(tool)
+    due.sort(key=lambda row: (row[0] or date.min, row[1]["key"]))
+    gaps.sort(key=lambda tool: (tool["status"] != "partial", tool["key"]))
+    for capacity in (20, 22):
+        agenda = json.loads(run("recheck-agenda", str(start), str(end), str(capacity), "--include-gaps"))
+        ordered = due + [(None, tool) for tool in gaps]
+        chosen = ordered[:(end - start).days * capacity + capacity]
+        expected = []
+        late = 0
+        for i, (deadline, tool) in enumerate(chosen):
+            planned = start + timedelta(days=i // capacity)
+            expected.append(dict(key=tool["key"], name=tool["name"], pricing_url=tool["pricing_url"],
+                                 scheduled_on=str(planned),
+                                 reason=("evidence-gap" if i >= len(due) else
+                                         "manual-evidence" if deadline is None else "review-due")))
+            if deadline:
+                expected[-1]["review_by"] = str(deadline)
+                late += planned > deadline
+        assert agenda["assignments"] == expected
+        assert agenda["late_count"] == late
+        assert (agenda["due_count"], agenda["gap_count"], agenda["archive_count"], agenda["deferred_count"]) == (
+            len(due), len(gaps), len(archives), len(ordered) - len(chosen))
+    assert run("recheck-agenda", str(end), str(start), "20", success=False) == ""
+    assert run("recheck-agenda", str(start), str(end), "0", success=False) == ""
+    print("PASS complete pricing ledger agenda against a separate date and capacity calculation")
 
 
 def verify_cli_scenario_order(quote):

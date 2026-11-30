@@ -119,6 +119,8 @@ pub fn plan_seat_risk(String, String, Array[Array[Int32]], annual_budget? : Int6
 
 pub fn quote_evidence_chain(ToolPricing) -> QuoteEvidenceChain
 
+pub fn recheck_agenda(Array[ToolPricing], String, String, Int32, include_gaps? : Bool) -> ReviewAgenda raise PricingAnalysisError
+
 pub fn recheck_queue(Array[ToolPricing], Int32) -> Array[RecheckItem]
 
 pub fn rechecked_tools_count(Array[ToolPricing]) -> Int32
@@ -415,6 +417,26 @@ pub(all) struct RecheckItem {
   name : String
   verified_at : String
   score : Int32
+  reason : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct ReviewAgenda {
+  due_count : Int32
+  gap_count : Int32
+  archive_count : Int32
+  deferred_count : Int32
+  late_count : Int32
+  assignments : Array[ReviewAssignment]
+}
+
+#derive(@json.ToJson)
+pub(all) struct ReviewAssignment {
+  key : String
+  name : String
+  pricing_url : String
+  scheduled_on : String
+  review_by : String?
   reason : String
 }
 

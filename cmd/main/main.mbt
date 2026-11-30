@@ -57,7 +57,8 @@ fn main {
     | "trajectory-summary"
     | "classes"
     | "classes-quote"
-    | "recheck-queue" => cmd_analysis(args)
+    | "recheck-queue"
+    | "recheck-agenda" => cmd_analysis(args)
     "help" | "-h" | "--help" => print_usage()
     other => {
       println("未知子命令：\{other}")
@@ -156,6 +157,9 @@ fn print_usage() -> Unit {
   )
   println(
     "recheck-queue [YYYY-MM-DD]：按账龄、变动历史和未核验状态列前20项",
+  )
+  println(
+    "recheck-agenda <开始日期> <截止日期> <每日容量> [--include-gaps]：输出 JSON 复核计划",
   )
   println(
     "classes-quote <报价原文> [--json]：输入自有报价，核对套餐与年付差额",
@@ -295,6 +299,25 @@ fn cmd_analysis(args : Array[String]) -> Unit {
           }
         }
       }
+      "recheck-agenda" => {
+        let include_gaps = args.length() == 5 && args[4] == "--include-gaps"
+        if !(args.length() == 4 || include_gaps) ||
+          args[3].is_empty() ||
+          !args[3].iter().all(ch => ch.is_ascii_digit()) {
+          fail(
+            "用法：recheck-agenda <YYYY-MM-DD> <YYYY-MM-DD> <每日容量> [--include-gaps]",
+          )
+        }
+        let daily_capacity = @string.parse_int(args[3])
+        let agenda = @lib.recheck_agenda(
+          @lib.all_tools(),
+          args[1],
+          args[2],
+          daily_capacity,
+          include_gaps~,
+        )
+        println(Json(agenda).stringify())
+      }
       "recheck-queue" => {
         if args.length() > 2 {
           fail("用法：recheck-queue [YYYY-MM-DD]")
@@ -334,7 +357,8 @@ fn cmd_analysis(args : Array[String]) -> Unit {
   } catch {
     err => {
       let message = "分析失败：" + err.to_string()
-      if args.length() > 1 && args[args.length() - 1] == "--json" {
+      if args[0] == "recheck-agenda" ||
+        (args.length() > 1 && args[args.length() - 1] == "--json") {
         eprintln(message)
       } else {
         println(message)
