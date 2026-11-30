@@ -151,8 +151,14 @@ def main():
     glm = run("trajectory", "智谱清言 / GLM")
     assert "逐档核对" in glm and "71%" not in glm and "129%" not in glm
     assert "已下架，停止复核，保留历史" in run("trajectory", "Tabnine")
+    cline = run("trajectory", "Cline")
+    assert cline.splitlines()[0] == "Cline | 保留原核验状态"
+    assert "20261116-R4 | 下架" in cline and "20261130-R6-SCOPE | 新档位" in cline
+    chatgpt = run("classes", "ChatGPT / OpenAI")
+    assert "Business Standard | 2种写法 | 年付节省20%" in chatgpt, chatgpt
+    assert "Business Premium | 2种写法 | 年付节省20%" in chatgpt, chatgpt
     summary = run("trajectory-summary")
-    for label, count in (("无变化", 372), ("新档位", 256), ("涨价", 1),
+    for label, count in (("无变化", 373), ("新档位", 260), ("涨价", 1),
                          ("降价", 3), ("下架", 7), ("未看到价", 432)):
         assert f"{label}：{count}" in summary
     # Actual annual charges from dated publisher-ledger captures.
@@ -450,7 +456,7 @@ def main():
                  ("recheck-queue", "2026-02-30"),
                  ("trajectory-summary", "unexpected")):
         run(*args, success=False)
-    print("PASS measured trajectories, 1071 category counts, four plan classes, R1 evidence gap and top20 queue")
+    print("PASS measured trajectories, 1076 category counts, four plan classes, R1 evidence gap and top20 queue")
 
 
 def verify_recheck_agenda():

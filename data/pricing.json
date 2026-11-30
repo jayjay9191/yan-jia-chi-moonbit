@@ -120,18 +120,18 @@
     },
     {
       "name": "ChatGPT / OpenAI",
-      "pricing_url": "https://chatgpt.com/zh-Hans-CN/pricing/",
-      "free_tier": "Free JP¥0/月，可用旗舰模型、图片/语音",
-      "paid_price": "Go JP¥1,400/月；Plus JP¥3,000/月；Pro 起 JP¥16,800/月（页面按日元显示，非美元）",
-      "currency": "JPY",
-      "billing": "按月",
+      "pricing_url": "https://chatgpt.com/pricing/",
+      "free_tier": "Free $0，适用免费额度",
+      "paid_price": "Go $8/月；Plus $20/月；Pro 100 $100/月；Pro 200 $200/月；Pro 500 $500/月；Business Standard $25/用户/月；Business Standard $20/用户/月按年；Business Premium $125/用户/月；Business Premium $100/用户/月按年",
+      "currency": "USD",
+      "billing": "美国个人档按月，Business 按席位分月付和年付",
       "student_discount": "定价页未见通用学生折扣；ChatGPT for Teachers 美国K-12教师免费至2027年6月，另有Edu版面向高校",
       "reachable": "能打开",
-      "verified_at": "2026-11-08",
-      "note": "价格为本次页面实际显示的日元价，未换算",
+      "verified_at": "2026-11-30",
+      "note": "美国价作为本次市场，保留旧日本页 JPY 记录。Go 发布 https://openai.com/index/introducing-chatgpt-go/，Pro 三档 https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro，Business https://help.openai.com/en/articles/8792536-manage-billing-on-the-chatgpt-team-subscription-plan。Enterprise 定制，额外使用量与 API 单独。",
       "status": "verified",
       "key": "APV-0005",
-      "session": "20261108-A",
+      "session": "20261130-R6-SCOPE",
       "history": [
         {
           "date": "2026-11-15",
@@ -148,6 +148,14 @@
           "old_price": "Go JP¥1,400/月；Plus JP¥3,000/月；Pro 起 JP¥16,800/月（页面按日元显示，非美元）",
           "new_price": "",
           "note": "复核：复核：https://chatgpt.com/zh-Hans-CN/pricing/ 今日重开，页面列出免费版/Go/Plus/Pro 档位与功能，但提取文本中无任何档位金额（记录的 Go JP¥1,400、Plus JP¥3,000、Pro 起 JP¥16,800 均未见）；页面新增 GPT-6 系模型与 Pro 100/200/500 档 API 额度说明，但无价；未看到价，原价与 verified_at 不动。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-SCOPE",
+          "change": "新档位",
+          "old_price": "Go JP¥1,400/月；Plus JP¥3,000/月；Pro 起 JP¥16,800/月（页面按日元显示，非美元）",
+          "new_price": "Go $8/月；Plus $20/月；Pro 100 $100/月；Pro 200 $200/月；Pro 500 $500/月；Business Standard $25/用户/月；Business Standard $20/用户/月按年；Business Premium $125/用户/月；Business Premium $100/用户/月按年",
+          "note": "官方价目页 https://chatgpt.com/pricing/。美国价作为本次市场，保留旧日本页 JPY 记录。Go 发布 https://openai.com/index/introducing-chatgpt-go/，Pro 三档 https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro，Business https://help.openai.com/en/articles/8792536-manage-billing-on-the-chatgpt-team-subscription-plan。Enterprise 定制，额外使用量与 API 单独。"
         }
       ]
     },
@@ -4174,19 +4182,19 @@
       ]
     },
     {
-      "billing": "按月",
+      "billing": "ClinePass 按月，模型推理可走独立用量",
       "currency": "USD",
-      "free_tier": "开源版免费（个人开发者免费，VS Code 扩展+CLI，BYOK）",
+      "free_tier": "开源 IDE/CLI 免费，推理可用自带密钥或另购额度",
       "name": "Cline",
-      "note": "已实际打开官网定价页，页面只列免费开源版与企业定制版，未显示 ClinePass 价；$9.99/月见官方 ClinePass 文档（12 个开源模型，2-5 倍用量），推理本身按量另付",
+      "note": "本次定位销售中的独立 ClinePass 正式价目，优惠期之后常规 $9.99/月。主价目 https://cline.bot/pricing 的无座席费说明适用于开源客户端。企业定制，历史停售信息保留。",
       "paid_price": "ClinePass $9.99/月",
-      "pricing_url": "https://cline.bot/pricing",
+      "pricing_url": "https://cline.bot/cline-pass",
       "reachable": "能打开",
-      "status": "partial",
+      "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0124",
-      "session": "20261115-D",
+      "session": "20261130-R6-SCOPE",
       "history": [
         {
           "date": "2026-11-15",
@@ -4211,6 +4219,14 @@
           "old_price": "ClinePass $9.99/月",
           "new_price": "",
           "note": "复核：复核：https://cline.bot/pricing 今日重开（curl 无价 + browser.open），定价页现为 Free（个人开发者免费）+ Enterprise 定制两档，并明确写“Cline is free for individual developers. Pay only for AI inference… no subscriptions”；ClinePass $9.99/月订阅已下架，记下架。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-SCOPE",
+          "change": "新档位",
+          "old_price": "ClinePass $9.99/月",
+          "new_price": "ClinePass $9.99/月",
+          "note": "官方价目页 https://cline.bot/cline-pass。本次定位销售中的独立 ClinePass 正式价目，优惠期之后常规 $9.99/月。主价目 https://cline.bot/pricing 的无座席费说明适用于开源客户端。企业定制，历史停售信息保留。"
         }
       ]
     },
@@ -5147,19 +5163,19 @@
       ]
     },
     {
-      "billing": "按量，按小时计费",
+      "billing": "订阅、按请求推理与按运行时长分别计量",
       "currency": "USD",
-      "free_tier": "未见（页面片段未显示免费版额度）",
+      "free_tier": "Free 有少量 Inference Providers 月额度",
       "name": "Hugging Face Inference",
-      "note": "官网定价页直开遇工具限流，价格取自官网域名搜索片段（huggingface.co/pricing），仅核验到 Endpoints 起步价；PRO $9/月等订阅价未在片段中核验。",
-      "paid_price": "Inference Endpoints 专属推理起步 $0.033/小时；CPU 实例 $0.03/小时起，NVIDIA T4 $0.50/小时",
-      "pricing_url": "https://huggingface.co/pricing",
+      "note": "订阅与独享起价见 https://huggingface.co/pricing。Team/Enterprise 每个付费席位的 $2 计算额度可按组织共享，并非每次调用的统一价格。",
+      "paid_price": "PRO $9/月（含 $2/月计算额度）；Team $20/用户/月；路由推理超额度按模型与上游供应商收费；独享 Endpoint $0.033/小时起",
+      "pricing_url": "https://huggingface.co/docs/inference-providers/pricing",
       "reachable": "能打开",
       "status": "partial",
       "student_discount": "未见",
-      "verified_at": "2026-11-16",
+      "verified_at": "2026-11-30",
       "key": "APV-0153",
-      "session": "20261115-E",
+      "session": "20261130-R6-SCOPE",
       "history": [
         {
           "date": "2026-11-15",
@@ -5184,6 +5200,14 @@
           "old_price": "Inference Endpoints 专属推理起步 $0.033/小时；CPU 实例 $0.03/小时起，NVIDIA T4 $0.50/小时",
           "new_price": "Inference Endpoints 专属推理起步 $0.033/小时；CPU 实例 $0.03/小时起，NVIDIA T4 $0.50/小时",
           "note": "复核：复核：https://huggingface.co/pricing 今日重开，官网页面文本中仍可见记录价所含金额，与记录价（Inference Endpoints 专属推理起步 $0.033/小时；CPU 实例 $0.03/小时起，NVIDIA T4 $0.50/小时）一致，无变化；记录价为官网完整价目表的一部分（非完整价目表），维持部分核验。"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-SCOPE",
+          "change": "新档位",
+          "old_price": "Inference Endpoints 专属推理起步 $0.033/小时；CPU 实例 $0.03/小时起，NVIDIA T4 $0.50/小时",
+          "new_price": "PRO $9/月（含 $2/月计算额度）；Team $20/用户/月；路由推理超额度按模型与上游供应商收费；独享 Endpoint $0.033/小时起",
+          "note": "官方价目页 https://huggingface.co/docs/inference-providers/pricing。订阅与独享起价见 https://huggingface.co/pricing。Team/Enterprise 每个付费席位的 $2 计算额度可按组织共享，并非每次调用的统一价格。"
         }
       ]
     },
@@ -6102,19 +6126,19 @@
       ]
     },
     {
-      "billing": "月/年均有",
+      "billing": "Plus 按月或年付，Family/Team 为页面展示月均",
       "currency": "USD",
-      "free_tier": "Starter 免费版（1,500 blocks、1GB 存储）",
+      "free_tier": "Free $0，一席",
       "name": "Craft",
-      "note": "以 2026-11-12 更新的官方帮助中心为准；官网对比页另有 Plus $4.8/月（年付）限时折扣价，未采信",
-      "paid_price": "Plus $4.8/月（年付口径，对比表）；Family $9.0/月；Team $5/成员/月（不变）",
+      "note": "官方常规价。Family 最多 6 成员，Team 价适用席位，并显示 3 个基础席位。其他结算周期或选项由原页确认。",
+      "paid_price": "Plus $8/月；Plus $4.80/月按年；Family $9/月；Team $5/用户/月",
       "pricing_url": "https://www.craft.do/pricing",
       "reachable": "能打开",
       "status": "verified",
       "student_discount": "有：教育版免费（学生/教职工凭学校邮箱）",
-      "verified_at": "2026-11-18",
+      "verified_at": "2026-11-30",
       "key": "APV-0180",
-      "session": "20261115-F",
+      "session": "20261130-R6-SCOPE",
       "history": [
         {
           "date": "2026-11-15",
@@ -6131,6 +6155,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：Plus $4.8/月（年付口径）、Family $9.0/月、Team $5/成员/月，与记录一致；页面有黑五促销（年付 4 折/月付 8 折）但对比表基准价未变"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-SCOPE",
+          "change": "无变化",
+          "old_price": "Plus $4.8/月（年付口径，对比表）；Family $9.0/月；Team $5/成员/月（不变）",
+          "new_price": "Plus $8/月；Plus $4.80/月按年；Family $9/月；Team $5/用户/月",
+          "note": "官方价目页 https://www.craft.do/pricing。官方常规价。Family 最多 6 成员，Team 价适用席位，并显示 3 个基础席位。其他结算周期或选项由原页确认。"
         }
       ]
     },
@@ -6374,19 +6406,19 @@
       ]
     },
     {
-      "billing": "月/年均有，Fin 按量",
+      "billing": "月度席位或年度订阅，Fin 按结果",
       "currency": "USD",
-      "free_tier": "无免费版，14 天免费试用（无需信用卡）",
+      "free_tier": "14 天试用",
       "name": "Intercom Fin",
-      "note": "官网定价指南页；Fin 可单独用于现有客服系统，同样 $0.99/次解决、无席位费",
-      "paid_price": "Essential $19/席/月（年付）；$39/席/月（月付）；Advanced $85/席/月（年付）；$99/席/月（月付）；Expert $132/席/月（年付）；$139/席/月（月付）；Fin AI Agent $0.99/次解决（按量）",
+      "note": "官方帮助 https://www.intercom.com/help/en/articles/8344190-pricing-faqs 与价目说明 https://www.intercom.com/learning-center/intercom-pricing。$19 的 Essential 是新客活动；同一会话最多收费一次，重开会话按官网规则退回结果费。",
+      "paid_price": "Essential $39/席/月；Essential $29/席/月按年；Advanced $99/席/月；Advanced $85/席/月按年；Expert $139/席/月；Expert $132/席/月按年；Fin $0.99/结果；Fin Voice $1.99/语音结果",
       "pricing_url": "https://www.intercom.com/pricing",
       "reachable": "能打开",
       "status": "verified",
       "student_discount": "未见",
-      "verified_at": "2026-11-18",
+      "verified_at": "2026-11-30",
       "key": "APV-0188",
-      "session": "20261115-F",
+      "session": "20261130-R6-SCOPE",
       "history": [
         {
           "date": "2026-11-15",
@@ -6403,6 +6435,14 @@
           "old_price": "",
           "new_price": "",
           "note": "复核：Essential $19/席/月（年付）、Advanced $85、Expert $132；Fin AI Agent $0.99/次解决，与记录一致；月付 $39/$99/$139 未在页内出现（页只列年付价），属次要未见，按 R1 先例记无变化"
+        },
+        {
+          "date": "2026-11-30",
+          "session": "20261130-R6-SCOPE",
+          "change": "新档位",
+          "old_price": "Essential $19/席/月（年付）；$39/席/月（月付）；Advanced $85/席/月（年付）；$99/席/月（月付）；Expert $132/席/月（年付）；$139/席/月（月付）；Fin AI Agent $0.99/次解决（按量）",
+          "new_price": "Essential $39/席/月；Essential $29/席/月按年；Advanced $99/席/月；Advanced $85/席/月按年；Expert $139/席/月；Expert $132/席/月按年；Fin $0.99/结果；Fin Voice $1.99/语音结果",
+          "note": "官方价目页 https://www.intercom.com/pricing。官方帮助 https://www.intercom.com/help/en/articles/8344190-pricing-faqs 与价目说明 https://www.intercom.com/learning-center/intercom-pricing。$19 的 Essential 是新客活动；同一会话最多收费一次，重开会话按官网规则退回结果费。"
         }
       ]
     },

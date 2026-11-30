@@ -387,3 +387,12 @@ Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/hel
 - Railway 的月最低额包含用量，Cloudflare Workers 的标准档含请求和 CPU 配额，Pipedream Connect 的外部用户与调用独立计量。[Railway](https://railway.com/pricing) · [Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/) · [Pipedream](https://pipedream.com/pricing)
 
 纯百分比费率可以省略货币符号。校验要求百分号对应数字，已有币种标记的月费加手续费仍按带币种的报价校验。原有纯百分比账目继续通过。
+
+### 产品范围与恢复报价
+
+会话 `20261130-R6-SCOPE` 复查五项代表记录。完整核验增至 521，部分核验为 226、未核验到
+284，合计 1,031 项，完整核验占 50.53%，累计 1,076 次变动观测。
+
+- 独立 ClinePass 页面仍接受订阅。历史下架事件保留，最新事件恢复为可复核报价，CLI 自动检查两者同时存在。[ClinePass](https://cline.bot/cline-pass)
+- ChatGPT 本次采用美国价。旧日本价保留在轨迹。Business 的 Standard 和 Premium 都有各自的月付、年付和每席口径，按官方账单说明分别核对。[ChatGPT](https://chatgpt.com/pricing/) · [Business 账单说明](https://help.openai.com/en/articles/8792536-manage-billing-on-the-chatgpt-team-subscription-plan)
+- Intercom 保留 Essential 的常规年度折算，活动价另列。Fin 文本与语音按不同结果收费。[Intercom](https://www.intercom.com/pricing)
