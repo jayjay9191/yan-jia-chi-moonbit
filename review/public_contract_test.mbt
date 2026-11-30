@@ -544,3 +544,80 @@ test "precise token costing accepts the last six-place coefficient before overfl
   }
   assert_true(rejected)
 }
+
+///|
+test "precise token costing separates finite and unbounded Int64 endpoints" {
+  let cap = 9223372036854775807L
+  let base = precise_rate_fixture()
+  let window = base.window
+  let bounded = {
+    ..base,
+    window: {
+      ..window,
+      max_input_tokens: Some(cap),
+      max_output_tokens: Some(cap),
+    },
+  }
+  let high_output = {
+    ..base,
+    window: {
+      ..window,
+      max_input_tokens: Some(cap),
+      min_output_tokens: cap,
+      input: { ..window.input, tier: "output-edge", },
+      output: { ..window.output, tier: "output-edge", },
+    },
+    output_rate_minor: "0.000002",
+  }
+  let high_input = {
+    ..base,
+    window: {
+      ..window,
+      min_input_tokens: cap,
+      input: { ..window.input, tier: "input-edge", },
+      output: { ..window.output, tier: "input-edge", },
+    },
+    cache_hit_rate_minor: "0.000001",
+  }
+  let bill = @lib.estimate_precise_cached_token_window_cost(
+    [high_output, high_input, bounded],
+    [
+      cached_request(cap - 1L, 0L, 0L, 1L),
+      cached_request(0L, cap, 0L, 1L),
+      cached_request(cap, 0L, cap, 1L),
+    ],
+  )
+  assert_eq(bill.lines.map(line => line.tier), [
+    "flat", "output-edge", "input-edge",
+  ])
+  assert_eq(bill.lines.map(line => line.cost.total), [
+    "9223372036854.775806", "18446744073709.551614", "9223372036854.775807",
+  ])
+  assert_eq(bill.cost.total, "36893488147419.103227")
+}
+
+///|
+test "precise token costing rejects unpriced requests after a valid zero-cost line" {
+  let base = precise_rate_fixture()
+  let zero = {
+    ..base,
+    window: { ..base.window, max_input_tokens: Some(2L), },
+    cache_hit_rate_minor: "0",
+  }
+  let valid = cached_request(1L, 0L, 1L, 1L)
+  let bill = @lib.estimate_precise_cached_token_window_cost([zero], [valid])
+  assert_eq(bill.cost.total, "0")
+  let denied = try {
+    ignore(
+      @lib.estimate_precise_cached_token_window_cost([zero], [
+        valid,
+        cached_request(2L, 0L, 2L, 1L),
+      ]),
+    )
+    false
+  } catch {
+    @lib.InvalidObservation(message) =>
+      message.contains("no token rate for input 2, output 0")
+  }
+  assert_true(denied)
+}
