@@ -299,3 +299,41 @@ moon run cmd/main -- trajectory-summary
 ```
 
 Midjourney 的 R5 → R6 比较 8 个报价选项，结果均一致。Tana 的 R4 → R6 返回 `gap`，保留 R3 会话内的历史对照。六类总计 945 条，比 R5 多 3 条。
+
+
+## R6 扩展复核（2026-11-30）
+
+按台账里的 URL 发起 1,000 次可达性检查，其中 804 次请求返回 HTTP 200，135 次返回 403，28 次返回 404，33 次返回其他状态或连接异常。状态码可辅助安排复核。跳转到别的产品、登录页和只有促销文案的页面仍需定位实际报价。
+
+另读取下列 30 项的官方定价页或帮助中心，记录套餐、席位、币种和扣款周期。每条旧价、新价及证据说明已附加到 `data/pricing.json` 的 `20261130-R6-EXT` 会话。分类沿用台账的“新档位”，包含本次首次核验到的档位或计费口径。
+
+| 复核结论 | 条目 |
+| --- | --- |
+| 初次完整核验 | Copy.ai、Anyword、WordAi、Luma AI、Suno、ElevenLabs、Descript |
+| 部分核验补齐 | Sudowrite、ContentBot、Rev、Chatwoot、Cin7 |
+| 新增部分报价 | Perplexity、Notion AI、Leonardo.Ai、Uizard、Framer AI、Krisp、Codecademy |
+| 补充或更正档位，仍为部分核验 | Wordtune、Tana、Hex、Puzzle、Deel、Sprout Social、Tidio、Restream、Amazon Seller Central、Medusa、Shippo |
+
+完整核验从 470 增至 489，部分核验从 221 增至 223，未核验到从 309 降至 295。新增 7 项，共 1,007 项，轨迹由 945 增至 1,008。本次变更保留 11 月 23 日 R6 的原始记录。Suno 与 ElevenLabs 记录常规公布价，促销以实际结算页为准。
+
+本次的 10 条完整核验抽查如下。完整档位见台账对应键。
+
+| 记录 | 官网所示报价 | 台账核对结果 |
+| --- | --- | --- |
+| APV-0023 [Copy.ai](https://www.copy.ai/prices) | Chat 按月 29 或按年 288 美元，包含 5 席 | 保留套餐总价及包含席位 |
+| APV-0028 [Sudowrite](https://sudowrite.com/pricing) | Professional 月付 29 美元，年付折算每月 22 美元 | 月付 29 美元或年付 264 美元 |
+| APV-0030 [Anyword](https://www.anyword.com/pricing) | Data-Driven 月付 99 美元，年付折算每月 79 美元 | 与官网一致，额外席位单列 |
+| APV-0039 [ContentBot](https://contentbot.ai/) | Starter 月付 9 美元，预付每千词 0.50 美元 | 按月与按用量分列 |
+| APV-0050 [WordAI](https://wordai.com/pricing) | Power 月付 57 美元，年付折算每月 27 美元 | 保留官网两种周期 |
+| APV-0083 [Luma AI](https://lumalabs.ai/pricing) | Pro 月付 90 或年付 900 美元 | 两种扣款额与官网一致 |
+| APV-0085 [Suno](https://suno.com/pricing) | Platinum 月付标价 120 或年付 1,200 美元 | 保留两种标价与优惠的区别 |
+| APV-0087 [ElevenLabs](https://elevenlabs.io/pricing) | Creator 常规月费 22 美元，年费续订 220 美元 | 采用常规费率，首期活动单独说明 |
+| APV-0088 [Descript](https://www.descript.com/pricing) | Business 每人每月 65 美元，年付折算 50 美元 | 保留每人计费和两个周期 |
+| APV-0102 [Rev](https://www.rev.com/pricing) | Essentials 每席月付 29.99 美元或年付 305.90 美元 | 年付照录实际扣款金额 |
+
+Sudowrite 的周期以[官方套餐说明](https://feedback.sudowrite.com/en/help/articles/2690807-what-plans-are-available)为准。
+
+
+对首轮 404 的 28 条链接再次请求，26 条仍返回 404，另 2 条返回 403。对两次均为 404 的台账记录写入“未看到价”轨迹。无历史报价的条目标记“打不开”，已有报价的条目保留其核验当日的报价状态。403 无法据此确定价目表是否有效。
+
+新增的 7 条先按标准化产品名和域名查重，分配 APV-1001 至 APV-1007，再记录发布方的持久定价链接与计费说明。[Zed](https://zed.dev/pricing) · [Greptile](https://www.greptile.com/pricing) · [Firecrawl](https://www.firecrawl.dev/pricing) · [Granola](https://www.granola.ai/pricing) · [Tally](https://tally.so/pricing) · [Langfuse](https://langfuse.com/pricing) · [Obsidian](https://obsidian.md/pricing)

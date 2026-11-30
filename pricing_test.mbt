@@ -80,7 +80,7 @@ test "real data passes all validation rules" {
 ///|
 test "report counts are internally consistent" {
   let tools = @yan-jia-chi-moonbit.all_tools()
-  let today = "2026-11-23"
+  let today = "2026-11-30"
   let r = @yan-jia-chi-moonbit.build_report(
     tools,
     @yan-jia-chi-moonbit.date_to_days(today),
