@@ -413,6 +413,7 @@ def main():
     print("PASS stress tails and tied reserves against independent exhaustive weight profiles")
     assert run("seat-risk", "Pro", low, seven, tie_quote, "--tail-weight", "2", success=False) == ""
     print("PASS eight weighted tails, tied intervals and scenario attribution against exhaustive seats")
+    verify_cli_scenario_order(tie_quote)
     queue = run("recheck-queue", "2026-11-20")
     assert len([line for line in queue.splitlines() if line.startswith("APV-")]) == 20
     for args in (("unknown-review-command",), ("trajectory",), ("trajectory", "missing"),
@@ -421,6 +422,41 @@ def main():
                  ("trajectory-summary", "unexpected")):
         run(*args, success=False)
     print("PASS measured trajectories, 945 category counts, four plan classes, R1 evidence gap and top20 queue")
+
+
+def verify_cli_scenario_order(quote):
+    demands = [[2] * 12, [8] * 12, [2] * 5 + [11] * 7, [9, 0] * 5 + [0, 0]]
+    encode = lambda values: ",".join(map(str, values))
+    baseline, stress = [4, 2, 1, 5], [1, 3, 5, 3]
+    command = ("seat-risk", "Pro", encode(demands[0]), encode(demands[1]), quote)
+    result = json.loads(run(*command, "48000", "--scenario", encode(demands[2]),
+                            "--scenario-weights", encode(baseline), "--monthly-cap", "8",
+                            "--scenario", encode(demands[3]), "--tail-weight", "5",
+                            "--stress-weights", encode(stress)))
+    costs = [[6000 * reserve + 1000 * sum(max(0, d - reserve) for d in case)
+              for reserve in range(12)] for case in demands]
+    optima = list(map(min, costs))
+    by_reserve = {reserve: [row[reserve] - ideal for row, ideal in zip(costs, optima, strict=True)]
+                  for reserve in range(3, 9)}
+    expected = min(by_reserve, key=lambda reserve: (max(by_reserve[reserve]), reserve))
+    assert result["annual_seats"] == expected
+    assert by_reserve[expected][2] != by_reserve[expected][3]
+    assert [int(row["regret"]) for row in result["scenarios"]] == by_reserve[expected]
+
+    def tail_total(regrets, weights):
+        units = [regret for regret, weight in zip(regrets, weights, strict=True) for _ in range(weight)]
+        return sum(sorted(units, reverse=True)[:5])
+
+    worst, reserve = min((max(tail_total(regrets, baseline), tail_total(regrets, stress)), r)
+                         for r, regrets in by_reserve.items())
+    robust = result["stress_tail_plan"]
+    assert robust["annual_seats"] == reserve
+    assert max(int(robust[key]) for key in ("baseline_numerator", "stress_numerator")) == worst
+    extra = ("--scenario", encode(demands[2]))
+    assert len(json.loads(run(*command, *(extra * 14)))["scenarios"]) == 16
+    assert run(*command, *(extra * 15), success=False) == ""
+    assert run(*command, "--scenario", "1,2", success=False) == ""
+    print("PASS 4-scenario CLI preserves weights and matches exhaustive reserves; bounds 16/17 verified")
 
 
 if __name__ == "__main__":
