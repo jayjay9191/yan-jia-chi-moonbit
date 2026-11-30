@@ -45,10 +45,10 @@ jobs:
         run: |
           export PATH="$HOME/.moon/bin:$PATH"
           moon test --target js
-      - name: Verify the public library on Wasm GC
+      - name: Run the suite on Wasm GC
         run: |
           export PATH="$HOME/.moon/bin:$PATH"
-          moon test review --target wasm-gc
+          moon test --target wasm-gc
       - name: Smoke test the published Mooncakes package
         run: |
           export PATH="$HOME/.moon/bin:$PATH"

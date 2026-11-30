@@ -1,7 +1,11 @@
 # 验价尺 · MoonBit 版
 
 验价尺使用 MoonBit 实现 AI 工具报价口径核对、订阅现金预算、分档 Token 计费和历史报价追踪。
-Python 用于生成台账和独立复算。来源、采集时点和口径不完整时，核验结果会标出证据缺口。
+Python 用于生成台账和独立复算。来源、采集时点和计费口径不完整时，核验结果会标出证据缺口。
+
+- **215 项手写测试**，另有 1,007 项逐工具生成断言。Native、JavaScript、Wasm GC 各通过 1,222 项。
+- **1,007 条定价记录**，其中完整核验 488 条，部分核验 225 条，未核验到 294 条。价格复核保留官方来源、时间和历史报价。
+- [一分钟预算复跑](#第一次复跑--预算减半要改方案吗) · [官方报价对照](docs/verification-process.md#r6-扩展复核2026-11-30) · [Mooncakes 0.3.6](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
 
 [安装](#安装与最小示例) · [验收复跑](#十一月验收复跑) · [当前统计](#当前统计) · [核验流程](docs/verification-process.md)
 
