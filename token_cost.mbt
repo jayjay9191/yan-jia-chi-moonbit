@@ -75,18 +75,18 @@ fn validate_token_rate(
   validate_observation(output)
   if !same_rate_capture(first, input) ||
     !same_rate_capture(input, output) ||
-    input.capture.trim().is_empty() ||
+    trim_evidence_field(input.capture).is_empty() ||
     input.observed_on.is_empty() ||
     input.source.is_empty() ||
-    input.product.trim().is_empty() ||
-    input.plan.trim().is_empty() ||
-    input.scope.trim().is_empty() ||
+    trim_evidence_field(input.product).is_empty() ||
+    trim_evidence_field(input.plan).is_empty() ||
+    trim_evidence_field(input.scope).is_empty() ||
     input.currency.is_empty() {
     raise InvalidObservation(
       "token rate evidence must share a complete capture and scope",
     )
   }
-  let identity = input.tier.trim().to_owned()
+  let identity = trim_evidence_field(input.tier).to_owned()
   if identity.is_empty() ||
     input.tier != output.tier ||
     labels.contains(identity) {

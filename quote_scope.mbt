@@ -50,6 +50,14 @@ pub suberror QuoteObservationError {
 }
 
 ///|
+// Unicode White_Space characters. Trim only the edges of a provenance field.
+fn trim_evidence_field(value : String) -> StringView {
+  value.trim(
+    chars="\t\n\r\u{b}\u{c} \u{85}\u{a0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}",
+  )
+}
+
+///|
 // Check the HTTPS evidence reference's structure without contacting the host.
 fn has_https_source_host(source : String) -> Bool {
   guard source.strip_prefix("https://") is Some(rest) else { return false }
@@ -117,7 +125,7 @@ pub fn compare_quote_observations(
   let differences : Array[String] = []
   for item in identity {
     let (name, a, b) = item
-    if a.trim().is_empty() || b.trim().is_empty() {
+    if trim_evidence_field(a).is_empty() || trim_evidence_field(b).is_empty() {
       missing.push(name)
     } else if a != b {
       differences.push(name)
@@ -130,12 +138,13 @@ pub fn compare_quote_observations(
       ("source", before.source, after.source),
     ] {
     let (name, a, b) = field
-    if a.trim().is_empty() || b.trim().is_empty() {
+    if trim_evidence_field(a).is_empty() || trim_evidence_field(b).is_empty() {
       missing.push(name)
     }
   }
-  let before_capture = before.capture.trim()
-  if !before_capture.is_empty() && before_capture == after.capture.trim() {
+  let before_capture = trim_evidence_field(before.capture)
+  if !before_capture.is_empty() &&
+    before_capture == trim_evidence_field(after.capture) {
     missing.push("independent_capture")
   }
   if before.observed_on != "" &&
