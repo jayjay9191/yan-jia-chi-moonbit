@@ -819,6 +819,36 @@ test "a service percentage cannot hide an explicit foreign currency" {
 }
 
 ///|
+test "priced ledger accepts its explicit ISO currency without a symbol" {
+  let tool = { ..valid_tool(), paid_price: "USD 10/month", }
+  assert_eq(validate_tools([tool]), [])
+}
+
+///|
+test "priced ledger rejects a conflicting currency even with its own symbol" {
+  let tool = { ..valid_tool(), paid_price: "€10/月 + $2/月", }
+  let issues = validate_tools([tool])
+  assert_true(
+    issues
+    .iter()
+    .any(issue => issue.contains("币种") || issue.contains("货币")),
+  )
+}
+
+///|
+test "priced ledger billing checks declared payment cadence" {
+  let annual = { ..valid_tool(), billing: "按年", paid_price: "$10/月", }
+  assert_true(
+    validate_tools([annual]).iter().any(issue => issue.contains("计费周期")),
+  )
+  assert_eq(validate_tools([{ ..annual, billing: "按月", }]), [])
+  assert_eq(
+    validate_tools([{ ..annual, paid_price: "USD 10/month billed annually", }]),
+    [],
+  )
+}
+
+///|
 test "a percent sign requires a numeric rate to omit a currency marker" {
   for
     paid_price in [

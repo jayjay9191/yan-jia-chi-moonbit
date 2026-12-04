@@ -286,6 +286,8 @@ pub fn align_prices(a : String, b : String) -> AlignResult {
         AlignResult::Different(
           "货币不同：\{currency_code(pa.currency)} 与 \{currency_code(pb.currency)}，不做汇率换算",
         )
+      } else if (payment_months(pa) == 6) != (payment_months(pb) == 6) {
+        AlignResult::Different("付款周期不同：一侧是半年扣款")
       } else if monthly_annual_commitment(pa) != monthly_annual_commitment(pb) {
         AlignResult::Different(
           "合约口径不同：一侧是年度承诺按月扣款",
@@ -376,7 +378,16 @@ let price_codes : Array[String] = [
 ]
 
 ///|
-fn currency_hints(s : String) -> Array[String] {
+fn currency_amount_neighbor(ch : Char) -> Bool {
+  ch.is_ascii_digit() || ['$', '€', '£', '¥', '₹'].contains(ch)
+}
+
+///|
+fn currency_hints(
+  s : String,
+  bare_dollar~ : String = "USD",
+  amount_bound~ : Bool = false,
+) -> Array[String] {
   let chars = s.to_array()
   let hints : Array[String] = []
   for i in 0..<chars.length() {
@@ -388,9 +399,25 @@ fn currency_hints(s : String) -> Array[String] {
       continue
     }
     let code = String::from_array(chars[i:i + 3])
-    if price_codes.contains(code) && !hints.contains(code) {
-      hints.push(code)
+    if !price_codes.contains(code) || hints.contains(code) {
+      continue
     }
+    if amount_bound {
+      // A code in prose such as "upload CAD" is not a currency amount.
+      let mut left = i - 1
+      let mut right = i + 3
+      while left >= 0 && chars[left].is_whitespace() {
+        left -= 1
+      }
+      while right < chars.length() && chars[right].is_whitespace() {
+        right += 1
+      }
+      if !(left >= 0 && currency_amount_neighbor(chars[left])) &&
+        !(right < chars.length() && currency_amount_neighbor(chars[right])) {
+        continue
+      }
+    }
+    hints.push(code)
   }
   for i, char in chars {
     if char != '$' {
@@ -401,7 +428,8 @@ fn currency_hints(s : String) -> Array[String] {
       start -= 1
     }
     let code = match String::from_array(chars[start:i]).to_upper() {
-      "" | "US" | "USD" => "USD"
+      "" => bare_dollar
+      "US" | "USD" => "USD"
       "C" | "CA" | "CAD" => "CAD"
       "A" | "AU" | "AUD" => "AUD"
       "NT" | "TWD" => "TWD"
@@ -480,31 +508,47 @@ fn normalize_core(
       "报价有最低购席要求，当前模型无法核算此类合同",
     )
   }
-  if has_unsupported_billing(s) {
+  let terms = billing_text(s)
+  let semiannual = has_semiannual_payment(terms)
+  let amount_text = without_semiannual_markers(s)
+  if has_unsupported_billing(amount_text) {
     return CannotNormalize(
-      "不支持该付款周期：仅支持月付和年付订阅",
+      "不支持该付款周期：请核对明确的订阅扣款周期",
     )
   }
-  let cents = parse_amount_cents(s.to_array(), allow_unmarked~)
+  let cents = parse_amount_cents(amount_text.to_array(), allow_unmarked~)
   if cents < 0 {
     return CannotNormalize(
       "无金额数字或无法确认单一有效金额：请仅保留该档的明确价格",
     )
   }
-  let terms = billing_text(s)
-  if has_negated_cadence(terms) {
+  if has_negated_cadence(terms) ||
+    (
+      semiannual &&
+      [
+        "不按半年", "不支持半年", "不支持按半年", "并非半年",
+        "并非按半年", "不是半年", "不是按半年", "不每半年", "不每六个月",
+      ].any(flag => terms.contains(flag))
+    ) {
     return CannotNormalize(
       "付款周期不明确：报价否定了所列扣款周期",
     )
   }
-  let monthly = is_monthly_period(terms)
-  let annual_term = has_annual_term(terms)
-  let monthly_payment = has_monthly_payment(terms)
-  let annual_payment = has_annual_payment(terms)
-  let annual_hint = annual_term || annual_payment || is_yearly_period(terms)
-  let yearly_rate = has_yearly_rate(terms)
+  let rate_terms = billing_text(amount_text)
+  let monthly = is_monthly_period(rate_terms)
+  let annual_term = has_annual_term(rate_terms)
+  let monthly_payment = has_monthly_payment(rate_terms)
+  let annual_payment = has_annual_payment(rate_terms)
+  let annual_hint = annual_term ||
+    annual_payment ||
+    is_yearly_period(rate_terms)
+  let yearly_rate = has_yearly_rate(rate_terms)
   if (monthly && (yearly_rate || (monthly_payment && annual_payment))) ||
-    has_joined_payment_cycles(terms) {
+    (
+      semiannual &&
+      (monthly_payment || annual_hint || (monthly && terms.contains("/半年")))
+    ) ||
+    has_joined_payment_cycles(rate_terms) {
     return CannotNormalize(
       "计费周期冲突：请区分金额对应周期和实际付款周期",
     )
@@ -515,15 +559,16 @@ fn normalize_core(
       "付款周期不明确：有年度合约或费率提示，请注明按月扣款或全年预付",
     )
   }
-  let headcount_unit = has_period_unit(terms, [
+  let headcount_unit = has_period_unit(rate_terms, [
       "seat", "seats", "user", "users", "member", "members", "person", "people",
+      "license", "licenses",
     ]) ||
-    terms.contains("/席") ||
-    terms.contains("/用户") ||
-    terms.contains("/人")
-  let account_unit = has_period_unit(terms, ["account", "accounts"]) ||
-    terms.contains("/账户") ||
-    terms.contains("每账户")
+    rate_terms.contains("/席") ||
+    rate_terms.contains("/用户") ||
+    rate_terms.contains("/人")
+  let account_unit = has_period_unit(rate_terms, ["account", "accounts"]) ||
+    rate_terms.contains("/账户") ||
+    rate_terms.contains("每账户")
   if headcount_unit && account_unit {
     return CannotNormalize(
       "计费单位冲突：请区分整包和按人头计费",
@@ -538,6 +583,8 @@ fn normalize_core(
     monthly_cents = cents
   } else if yearly {
     monthly_cents = cents / 12 + (if cents % 12 >= 6 { 1 } else { 0 })
+  } else if semiannual {
+    monthly_cents = cents / 6 + (if cents % 6 >= 3 { 1 } else { 0 })
   } else {
     return CannotNormalize(
       "未注明计费周期：无法判断是按月还是按年",
@@ -703,6 +750,25 @@ fn has_joined_payment_cycles(text : String) -> Bool {
 }
 
 ///|
+let semiannual_markers : Array[String] = [
+  "每半年统一扣款", "每半年扣款", "按半年扣款", "半年扣一次",
+  "半年一次结算", "每半年付一次", "每半年支付", "每六个月扣款",
+  "每六个月支付", "每6个月扣款", "每 6 个月扣款", "/半年",
+]
+
+///|
+fn has_semiannual_payment(terms : String) -> Bool {
+  semiannual_markers.any(marker => terms.contains(marker))
+}
+
+///|
+fn without_semiannual_markers(raw : String) -> String {
+  semiannual_markers.fold(init=raw, (text, marker) => {
+    text.replace_all(old=marker, new=" ")
+  })
+}
+
+///|
 fn has_unsupported_billing(s : String) -> Bool {
   let text = billing_text(s)
   if has_unsupported_billing_word(text) ||
@@ -859,9 +925,20 @@ fn has_annual_payment(text : String) -> Bool {
 
 ///|
 // The cash flow is monthly, but the seats are committed for a year.
+fn payment_months(price : NormalizedPrice) -> Int32 {
+  if price.billed_annually {
+    12
+  } else if has_semiannual_payment(billing_text(price.original)) {
+    6
+  } else {
+    1
+  }
+}
+
+///|
 fn monthly_annual_commitment(price : NormalizedPrice) -> Bool {
   let text = billing_text(price.original)
-  !price.billed_annually &&
+  payment_months(price) == 1 &&
   has_monthly_payment(text) &&
   (is_yearly_period(text) || has_annual_term(text))
 }
@@ -1106,9 +1183,9 @@ fn compare_subscription(
       if pa.per_seat != pb.per_seat {
         return Err("计费单位不同，无法计算预算差")
       }
-      if same_cycle && pa.billed_annually != pb.billed_annually {
+      if same_cycle && payment_months(pa) != payment_months(pb) {
         return Err(
-          "付款周期不同，调价须使用同为月付或同为年付的报价",
+          "付款周期不同，调价须使用相同扣款周期的报价",
         )
       }
       if same_cycle &&
@@ -1141,12 +1218,14 @@ fn compare_subscription(
 
 ///|
 fn subscription_cost(price : NormalizedPrice, seats : Int32) -> (Int64, Int64) {
-  let amount = parse_amount_cents(price.original.to_array()).to_int64() *
+  let rate_text = without_semiannual_markers(price.original)
+  let amount = parse_amount_cents(rate_text.to_array()).to_int64() *
     seats.to_int64()
-  let year = if is_monthly_period(billing_text(price.original)) {
-    amount * 12L
+  let months = payment_months(price).to_int64()
+  let first = if is_monthly_period(billing_text(rate_text)) {
+    amount * months
   } else {
     amount
   }
-  (if price.billed_annually { year } else { amount }, year)
+  (first, first * (12L / months))
 }

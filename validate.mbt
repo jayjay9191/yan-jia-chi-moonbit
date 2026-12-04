@@ -78,6 +78,22 @@ fn currency_symbol(currency : String) -> String {
 }
 
 ///|
+fn declared_payment_months(billing : String) -> Int32? {
+  match billing.trim().to_owned() {
+    "按月" | "月付" | "按月计费" | "按月订阅" | "按月付" =>
+      Some(1)
+    "按半年" | "半年付" | "每半年扣款" => Some(6)
+    "按年"
+    | "年付"
+    | "按年计费"
+    | "按年订阅"
+    | "按年付"
+    | "年付折算月价" => Some(12)
+    _ => None
+  }
+}
+
+///|
 pub fn validate_tools(tools : Array[ToolPricing]) -> Array[String] {
   let issues : Array[String] = []
   let seen_names : Array[String] = []
@@ -176,19 +192,36 @@ pub fn validate_tools(tools : Array[ToolPricing]) -> Array[String] {
           "货币必须是 USD/JPY/CNY/EUR/GBP/CAD/AUD/SAR/INR/kr/AC，现在是：" +
           t.currency,
         )
-      } else if !t.paid_price.contains(symbol) &&
-        !is_rate_only_price(t.paid_price) {
-        issues.push(
-          tag +
-          "货币是 " +
-          t.currency +
-          "，但付费价里没有 " +
-          symbol +
-          " 符号",
+      } else if !is_rate_only_price(t.paid_price) {
+        let bare_dollar = if symbol == "$" { t.currency } else { "USD" }
+        let reported = currency_hints(
+          t.paid_price,
+          bare_dollar~,
+          amount_bound=true,
         )
+        let knows_currency = reported.contains(t.currency) ||
+          (reported.is_empty() && t.paid_price.contains(symbol))
+        let conflicts = reported.any(code => code != t.currency) ||
+          (t.paid_price.contains("¥") && symbol != "¥")
+        if conflicts || !knows_currency {
+          issues.push(
+            tag +
+            "货币是 " +
+            t.currency +
+            "，但付费价币种不一致或没有 " +
+            symbol +
+            " 符号/对应代码",
+          )
+        }
       }
       if t.billing == "" {
         issues.push(tag + "已核验/部分核验却没有计费周期")
+      } else if declared_payment_months(t.billing) is Some(months) &&
+        normalize_tool_price(t) is Normalized(price) &&
+        payment_months(price) != months {
+        issues.push(
+          tag + "计费周期与单档付费报价不一致：" + t.billing,
+        )
       }
     }
     if !is_valid_date(t.verified_at) {

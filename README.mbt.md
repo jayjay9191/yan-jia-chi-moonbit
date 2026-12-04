@@ -789,7 +789,7 @@ moon run cmd/main -- reprice slack 10
 以真实报价复跑 `python scripts/verify_review.py`。`align`、`reprice` 和历史报价对照
 会区分有无年约月扣义务，`seat-plan` 与 `seat-risk` 拒绝把年约月扣当作可逐月减席的方案。
 
-只比较月付和年付的订阅。明确写明全年预付的月费率按整年计算首扣。有最低购席要求的合同会提示核对，避免把未达购买门槛的方案列为可用。原文标明季度、半年或双月扣款时，即使同时提供月均价也会保留为待核对。
+支持固定月付、明确的半年扣款和全年预付。月费率每半年扣一次时，首扣为六个月的金额，全年扣两次。写成每半年一笔的报价直接使用该笔原价。原文只写季度、双月或无法确定扣款周期时保留为待核对。有最低购席要求的合同会提示核对。
 Grammarly Pro 公布的每席季度收费 USD 60 相当于月均 USD 20，首次扣款仍是 USD 60。 [Grammarly 官方价格说明](https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost)
 
 

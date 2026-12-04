@@ -70,7 +70,8 @@ pub fn audit_plan_classes(classes : Array[PlanClass]) -> Array[String] {
               "币种不同"
             } else if pa.per_seat != pb.per_seat {
               "席位口径不同"
-            } else if pa.billed_annually == pb.billed_annually {
+            } else if payment_months(pa) == payment_months(pb) &&
+              monthly_annual_commitment(pa) == monthly_annual_commitment(pb) {
               let reason = align_reason(align_prices(left, right))
               let (_, year_a) = subscription_cost(pa, 1)
               let (_, year_b) = subscription_cost(pb, 1)
@@ -312,7 +313,9 @@ pub fn plan_classes(raw : String) -> PlanClassReport {
     let monthly = members
       .iter()
       .find_first(offer => {
-        !normalized_billed_annually(normalize_price(offer.quote))
+        normalize_price(offer.quote) is Normalized(price) &&
+        payment_months(price) == 1 &&
+        !monthly_annual_commitment(price)
       })
     let annual = members
       .iter()
@@ -357,13 +360,17 @@ pub(all) struct ClassStability {
 ///|
 fn session_options(
   classes : Array[PlanClass],
-) -> Map[(String, Bool), (NormalizedPrice, String)] {
+) -> Map[(String, Int32, Bool), (NormalizedPrice, String)] {
   let options = Map([])
   for cls in classes {
     for offer in cls.members {
       if normalize_price(offer.quote) is Normalized(price) {
         // A valid report has already checked that duplicate options agree exactly.
-        let key = (cls.plan, price.billed_annually)
+        let key = (
+          cls.plan,
+          payment_months(price),
+          monthly_annual_commitment(price),
+        )
         if !options.contains(key) {
           options[key] = (price, offer.source)
         }
@@ -410,8 +417,8 @@ fn diff_plan_options(
 
 ///|
 fn diff_option_maps(
-  old : Map[(String, Bool), (NormalizedPrice, String)],
-  current : Map[(String, Bool), (NormalizedPrice, String)],
+  old : Map[(String, Int32, Bool), (NormalizedPrice, String)],
+  current : Map[(String, Int32, Bool), (NormalizedPrice, String)],
 ) -> (Array[QuoteChange], Int32) {
   let keys = old.keys().collect()
   for key in current.keys() {
@@ -423,9 +430,24 @@ fn diff_option_maps(
   let differences : Array[QuoteChange] = []
   let mut comparable = 0
   for key in keys {
-    let (plan, annual) = key
+    let (plan, months, committed) = key
+    let annual = months == 12
     let old_option = old.get(key)
-    let new_option = current.get(key)
+    let mut new_option = current.get(key)
+    // A single monthly option replaced by the other commitment basis is one
+    // basis change. When both offers exist, match their exact contracts.
+    if months == 1 {
+      let alternative = (plan, months, !committed)
+      if old_option is Some(_) &&
+        new_option is None &&
+        !old.contains(alternative) {
+        new_option = current.get(alternative)
+      } else if old_option is None &&
+        old.contains(alternative) &&
+        !current.contains(alternative) {
+        continue
+      }
+    }
     let a = old_option.map(pair => pair.0)
     let b = new_option.map(pair => pair.0)
     let (kind, before_year, after_year) = match (a, b) {
@@ -630,7 +652,7 @@ pub(all) struct QuoteEvidenceChain {
 ///|
 fn fixed_quote_options(
   raw : String,
-) -> Map[(String, Bool), (NormalizedPrice, String)]? {
+) -> Map[(String, Int32, Bool), (NormalizedPrice, String)]? {
   let row = plan_classes(raw)
   if row.issues.is_empty() && !row.classes.is_empty() {
     Some(session_options(row.classes))
@@ -644,8 +666,8 @@ fn make_quote_evidence_link(
   kind : String,
   before_session : String,
   after_session : String,
-  before : Map[(String, Bool), (NormalizedPrice, String)]?,
-  after : Map[(String, Bool), (NormalizedPrice, String)]?,
+  before : Map[(String, Int32, Bool), (NormalizedPrice, String)]?,
+  after : Map[(String, Int32, Bool), (NormalizedPrice, String)]?,
 ) -> QuoteEvidenceLink {
   let (status, changes, comparable_options) = match (before, after) {
     (Some(a), Some(b)) => {
@@ -673,7 +695,7 @@ pub fn quote_evidence_chain(tool : ToolPricing) -> QuoteEvidenceChain {
   let links = []
   let seen : Map[String, Bool] = Map([])
   let mut previous_id = ""
-  let mut previous : Map[(String, Bool), (NormalizedPrice, String)]? = None
+  let mut previous : Map[(String, Int32, Bool), (NormalizedPrice, String)]? = None
   for index in observation_order(tool.history) {
     let event = tool.history[index]
     let id = event.session.trim().to_owned()

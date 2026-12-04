@@ -25,6 +25,34 @@ def verify_budget_failure_status():
         "budget", "1", "Tier 2 billed monthly in USD", "USD 20/month", success=False)
 
 
+def verify_semiannual_debit():
+    for text in ("USD 11/seat/month 每半年付一次", "USD 66/seat/半年"):
+        output = run("budget", "2", text, "USD 96/seat/year")
+        assert "报价 A 首次扣款 132.00，12 个月 264.00" in output, output
+    output = run("budget", "1", "USD 11/seat/month 按半年扣款", "USD 96/seat/year")
+    assert "报价 A 首次扣款 66.00，12 个月 132.00" in output, output
+    assert "报价 B 首次扣款 96.00，12 个月 96.00" in output, output
+
+
+def verify_same_plan_contract_options():
+    flexible = "USD 15/seat/month"
+    committed = "USD 12/seat/month annual contract billed monthly"
+    prepaid = "USD 120/seat/year"
+    before = f"Pro {flexible}; Pro {committed}; Pro {prepaid}"
+    after = f"Pro {prepaid}; Pro {committed}; Pro USD 16/seat/month"
+    result = json.loads(run("compare-quotes", before, after))
+    assert result["before_issues"] == result["after_issues"] == [], result
+    change, = result["changes"]
+    assert (change["plan"], change["kind"], change["before_quote"],
+            change["after_quote"], change["year_delta"]) == (
+        "Pro", "amount-changed", flexible, "USD 16/seat/month", "1200"), change
+
+    demand = ",".join(["1"] * 12)
+    plan = json.loads(run("seat-plan", "Pro", demand, before))
+    assert (plan["monthly_only"], plan["annual_only"], plan["best_total"]) == (
+        "18000", "12000", "12000"), plan
+
+
 def verify_real_quote_chain():
     tools = {entry["name"]: entry for entry in
              json.loads((ROOT / "data/pricing.json").read_text(encoding="utf-8"))["tools"]}
@@ -147,6 +175,8 @@ def verify_real_storage_pricing():
 
 def main():
     verify_budget_failure_status()
+    verify_semiannual_debit()
+    verify_same_plan_contract_options()
     verify_real_quote_chain()
     verify_recheck_agenda()
     verify_annual_contract_cashflow()

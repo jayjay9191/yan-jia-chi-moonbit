@@ -7395,7 +7395,7 @@
       "free_tier": "未见免费版",
       "name": "Luzmo",
       "note": "browser.open 当日限流未直接打开；价格取自官方域名 luzmo.com 定价页搜索返回片段：单一计划 Embedded Everywhere $2,495/月起（美洲价；欧洲 €1,995/月），按年付，另按 AI 对话与 Warp 行数计用量费。未见免费版。",
-      "paid_price": "Embedded Everywhere $2,495/月起（美洲价；欧洲 €1,995/月），按年付；另按 AI 对话与 Warp 行数计用量费",
+      "paid_price": "Embedded Everywhere $2,495/月起（美洲价），按年付；另按 AI 对话与 Warp 行数计用量费",
       "pricing_url": "https://www.luzmo.com/pricing?ref=holistics.io",
       "reachable": "能打开",
       "status": "verified",

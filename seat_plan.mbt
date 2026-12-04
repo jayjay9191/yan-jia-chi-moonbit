@@ -32,19 +32,19 @@ fn quoted_seat_rates(
     raise InvalidAnalysis(join_strings(report.issues, "；"))
   }
   let options = session_options(report.classes)
-  guard options.get((plan, false)) is Some((monthly, _)) &&
-    options.get((plan, true)) is Some((annual, _)) else {
+  guard options.get((plan, 1, false)) is Some((monthly, _)) &&
+    options.get((plan, 12, false)) is Some((annual, _)) else {
+    if options.contains((plan, 1, true)) && !options.contains((plan, 1, false)) {
+      raise InvalidAnalysis(
+        "逐月补位需要可按月增减的席位，年度承诺月扣只能做固定席位预算",
+      )
+    }
     raise InvalidAnalysis("套餐缺少固定月付或年付报价：" + plan)
   }
   if !monthly.per_seat ||
     !annual.per_seat ||
     !currency_eq(monthly.currency, annual.currency) {
     raise InvalidAnalysis("月付和年付必须同币种、均按席位计价")
-  }
-  if monthly_annual_commitment(monthly) {
-    raise InvalidAnalysis(
-      "逐月补位需要可按月增减的席位，年度承诺月扣只能做固定席位预算",
-    )
   }
   let (per_month, _) = subscription_cost(monthly, 1)
   let (_, per_year) = subscription_cost(annual, 1)

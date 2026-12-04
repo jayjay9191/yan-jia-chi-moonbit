@@ -7426,7 +7426,7 @@ fn pricing_chunk_1() -> Array[ToolPricing] {
       name: "Luzmo",
       pricing_url: "https://www.luzmo.com/pricing?ref=holistics.io",
       free_tier: "未见免费版",
-      paid_price: "Embedded Everywhere $2,495/月起（美洲价；欧洲 €1,995/月），按年付；另按 AI 对话与 Warp 行数计用量费",
+      paid_price: "Embedded Everywhere $2,495/月起（美洲价），按年付；另按 AI 对话与 Warp 行数计用量费",
       currency: "USD",
       billing: "按年付",
       student_discount: "未见",
