@@ -29,14 +29,18 @@ pub fn trajectory_categories() -> Array[String] {
 }
 
 ///|
+fn movement_contradicts(change : String, delta : Int64) -> Bool {
+  (change == "涨价" && delta <= 0L) || (change == "降价" && delta >= 0L)
+}
+
+///|
 /// Compare only single-tier quotes with matching currency, seat and billing terms.
 fn history_movement(event : HistoryEntry) -> (Int64?, Bool, String) {
   // Reuse original charge precision rather than rounded monthly cents.
   match compare_repricing(event.old_price, event.new_price, 1) {
     Ok(cost) => {
       let delta = cost.year_b - cost.year_a
-      if (event.change == "涨价" && delta <= 0L) ||
-        (event.change == "降价" && delta >= 0L) {
+      if movement_contradicts(event.change, delta) {
         return (
           None,
           true,
@@ -87,6 +91,27 @@ fn observation_order(history : Array[HistoryEntry]) -> Array[Int32] {
 }
 
 ///|
+let delisted_status = "已下架，停止复核，保留历史"
+
+///|
+let unobserved_status = "数据不可观测，降级为未核验"
+
+///|
+fn event_observed_price(event : HistoryEntry) -> Bool {
+  let price = event.new_price
+  event.change != "未看到价" &&
+  event.change != "下架" &&
+  price.iter().any(ch => ch.is_ascii_digit()) &&
+  (
+    !currency_hints(price).is_empty() ||
+    price.contains("¥") ||
+    price.contains("kr") ||
+    price.contains("AC") ||
+    is_rate_only_price(price)
+  )
+}
+
+///|
 pub fn analyze_trajectory(
   tool : ToolPricing,
 ) -> TrajectoryReport raise PricingAnalysisError {
@@ -101,15 +126,19 @@ pub fn analyze_trajectory(
   let events = []
   let mut missing = 0
   let mut status = "保留原核验状态"
-  let delisted_status = "已下架，停止复核，保留历史"
   let seen_sessions : Array[String] = []
   for index in order {
     let event = tool.history[index]
-    let session = event.session.trim().to_owned()
+    let session = trim_evidence_field(event.session).to_owned()
     let independent = !session.is_empty() && !seen_sessions.contains(session)
+    let observed = event_observed_price(event)
     if independent {
       seen_sessions.push(session)
-      missing = if event.change == "未看到价" { missing + 1 } else { 0 }
+      if event.change == "未看到价" {
+        missing += 1
+      } else if observed || event.change == "下架" {
+        missing = 0
+      }
     }
     let (percent, needs_review, detail) = if !independent {
       (
@@ -122,14 +151,13 @@ pub fn analyze_trajectory(
     } else {
       (None, false, event.change)
     }
-    let archive_only = status == delisted_status &&
-      (event.change == "未看到价" || event.new_price.trim().is_empty())
+    let archive_only = status == delisted_status && !observed
     let level = if !independent {
       "复核会话待核对"
     } else if event.change == "下架" || archive_only {
       delisted_status
     } else if missing >= 2 {
-      "数据不可观测，降级为未核验"
+      unobserved_status
     } else if needs_review && percent is Some(_) {
       "大幅变动，重点复核"
     } else if needs_review {
@@ -142,8 +170,8 @@ pub fn analyze_trajectory(
     } else if event.change == "下架" {
       delisted_status
     } else if missing >= 2 {
-      "数据不可观测，降级为未核验"
-    } else if event.change == "未看到价" {
+      unobserved_status
+    } else if !observed {
       status
     } else {
       "保留原核验状态"
@@ -223,31 +251,62 @@ pub(all) struct RecheckItem {
 }
 
 ///|
+fn trajectory_history_as_of(
+  tool : ToolPricing,
+  cutoff : String,
+) -> Array[HistoryEntry] {
+  tool.history.filter(event => {
+    !is_valid_date(event.date) || event.date <= cutoff
+  })
+}
+
+///|
+/// A delisted quote is kept for evidence but is not due for a price refresh.
+pub fn is_quote_archived(tool : ToolPricing, today : Int32) -> Bool {
+  let history = trajectory_history_as_of(tool, days_to_date(today))
+  let report = Some(analyze_trajectory({ ..tool, history, })) catch {
+    _ => None
+  }
+  report is Some(result) && result.status == delisted_status
+}
+
+///|
 /// Queue includes delisted records for archive triage, never fresh-price verification.
 pub fn recheck_queue(
   tools : Array[ToolPricing],
   today : Int32,
 ) -> Array[RecheckItem] {
   let items = []
+  let cutoff = days_to_date(today)
   for tool in tools {
-    let age = days_since_verified(tool.verified_at, today)
+    let history = trajectory_history_as_of(tool, cutoff)
+    // The current row can have a later verification date with no retained previous date.
+    let verified_at = if is_valid_date(tool.verified_at) &&
+      tool.verified_at > cutoff {
+      ""
+    } else {
+      tool.verified_at
+    }
+    let age = days_since_verified(verified_at, today)
     let reasons = []
     let mut score = if age < 0 { 3650 } else { age }
     reasons.push(if age < 0 { "日期待核对" } else { "距核验\{age}天" })
-    if tool.history.any(e => {
+    if history.any(e => {
         e.change == "涨价" || e.change == "降价" || e.change == "下架"
       }) {
       score += 100
       reasons.push("有调价或下架历史")
     }
-    let trajectory = Some(analyze_trajectory(tool)) catch { _ => None }
+    let trajectory = Some(analyze_trajectory({ ..tool, history, })) catch {
+      _ => None
+    }
     let unobservable = trajectory is Some(report) &&
-      report.status.contains("数据不可观测")
+      report.status == unobserved_status
     if tool.status is Unverified || unobservable {
       score += 50
       reasons.push("未核验")
     }
-    if trajectory is Some(report) && report.status.contains("已下架") {
+    if trajectory is Some(report) && report.status == delisted_status {
       reasons.push("已下架，仅核对存档状态，停止报价复核")
     }
     if unobservable {
@@ -259,7 +318,7 @@ pub fn recheck_queue(
     items.push({
       key: tool.key,
       name: tool.name,
-      verified_at: tool.verified_at,
+      verified_at,
       score,
       reason: join_strings(reasons, "；"),
     })
@@ -323,26 +382,32 @@ pub fn recheck_agenda(
       raise InvalidAnalysis("复核记录键重复：" + tool.key)
     }
     ids[tool.key] = true
-    let history = tool.history.filter(event => {
-      !is_valid_date(event.date) || event.date <= start_date
-    })
+    let history = trajectory_history_as_of(tool, start_date)
     let trajectory = Some(analyze_trajectory({ ..tool, history, })) catch {
       _ => None
     }
-    if trajectory is Some(report) && report.status.contains("已下架") {
+    if trajectory is Some(report) && report.status == delisted_status {
       archive_count += 1
       continue
     }
     let verified = date_to_days(tool.verified_at)
+    let unobservable = trajectory is Some(report) &&
+      report.status == unobserved_status
     if trajectory is None || verified < 0 || verified > start {
       due.push((None, tool))
     } else if verified + STALE_DAYS <= end {
       due.push((Some(verified + STALE_DAYS), tool))
     } else if include_gaps &&
-      !(tool.status is Verified) &&
+      (unobservable || !(tool.status is Verified)) &&
       !tool.pricing_url.is_empty() &&
       tool.reachable == "能打开" {
-      gaps.push(tool)
+      gaps.push(
+        if unobservable {
+          { ..tool, status: Unverified, }
+        } else {
+          tool
+        },
+      )
     }
   }
   due.sort_by((a, b) => {

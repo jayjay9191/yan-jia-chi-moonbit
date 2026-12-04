@@ -408,8 +408,10 @@ fn cmd_verify() -> Unit {
 
 ///|
 fn cmd_stale() -> Unit {
-  let tools = @lib.all_tools()
   let today = @lib.today_days_cst(@env.now())
+  let tools = @lib.all_tools().filter(tool => {
+    !@lib.is_quote_archived(tool, today)
+  })
   println("== 过期未复核（verified_at 距今超 30 天）==")
   println("今天：\{@lib.days_to_date(today)}")
   let mut stale_count = 0
@@ -642,7 +644,7 @@ fn cmd_seat_plan(args : Array[String]) -> Unit {
 fn cmd_budget(args : Array[String]) -> Unit {
   if args.length() != 4 {
     println("用法：budget <席位数> <报价A> <报价B>")
-    return
+    @env.exit(2)
   }
   let seats = @string.parse_int(args[1]) catch { _ => 0 }
   match @lib.compare_budget(args[2], args[3], seats) {
@@ -668,7 +670,10 @@ fn cmd_budget(args : Array[String]) -> Unit {
         )
       }
     }
-    Err(reason) => println("无法比较预算：" + reason)
+    Err(reason) => {
+      println("无法比较预算：" + reason)
+      @env.exit(2)
+    }
   }
 }
 
@@ -775,6 +780,52 @@ fn cmd_compare_observations(args : Array[String]) -> Unit {
 }
 
 ///|
+fn unknown_rate_field(json : Json, allowed : Array[String]) -> String? {
+  if json is Object(fields) {
+    return fields.keys().find_first(key => !allowed.contains(key))
+  }
+  None
+}
+
+///|
+fn check_rate_windows(rates : Json, command : String) -> String? {
+  guard rates is Array(rows) else { return None }
+  let window_fields = [
+    "min_input_tokens", "max_input_tokens", "min_output_tokens", "max_output_tokens",
+    "input", "output",
+  ]
+  for row in rows {
+    let unknown = if command == "estimate-token-windows" {
+      unknown_rate_field(row, window_fields)
+    } else if command == "estimate-token-cost" {
+      unknown_rate_field(row, ["min_input_tokens", "input", "output"])
+    } else {
+      let fields = if command == "estimate-token-cache-precise" {
+        [
+          "window", "input_rate_minor", "cache_hit_rate_minor", "output_rate_minor",
+        ]
+      } else {
+        ["window", "cache_hit_minor"]
+      }
+      if unknown_rate_field(row, fields) is Some(field) {
+        return Some(field)
+      }
+      match row {
+        Object(wrapper) =>
+          wrapper
+          .get("window")
+          .bind(window => unknown_rate_field(window, window_fields))
+        _ => None
+      }
+    }
+    if unknown is Some(_) {
+      return unknown
+    }
+  }
+  None
+}
+
+///|
 fn cmd_estimate_token_cost(args : Array[String]) -> Unit {
   if args.length() != 3 {
     eprintln("usage: \{args[0]} <rates-json> <usage-json>")
@@ -783,6 +834,10 @@ fn cmd_estimate_token_cost(args : Array[String]) -> Unit {
   try {
     let rates = @json.parse(args[1], reject_duplicate_keys=true)
     let usage = @json.parse(args[2], reject_duplicate_keys=true)
+    if check_rate_windows(rates, args[0]) is Some(field) {
+      eprintln("INVALID TOKEN QUOTE: unknown token rate field: " + field)
+      @env.exit(2)
+    }
     let result = match args[0] {
       "estimate-token-cost" =>
         Json(

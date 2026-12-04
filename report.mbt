@@ -52,7 +52,8 @@ pub fn build_report(tools : Array[ToolPricing], today : Int32) -> PricingReport 
     if tools[i].paid_price != "" {
       has_price = has_price + 1
     }
-    if is_stale(tools[i].verified_at, today) {
+    if is_stale(tools[i].verified_at, today) &&
+      !is_quote_archived(tools[i], today) {
       stale = stale + 1
     }
   }

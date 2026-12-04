@@ -18,6 +18,13 @@ def run(*args, success=True):
     return result.stdout
 
 
+def verify_budget_failure_status():
+    assert "用法" in run("budget", success=False)
+    assert "席位数" in run("budget", "0", "USD 10/month", "USD 20/month", success=False)
+    assert "无法比较预算" in run(
+        "budget", "1", "Tier 2 billed monthly in USD", "USD 20/month", success=False)
+
+
 def verify_real_quote_chain():
     tools = {entry["name"]: entry for entry in
              json.loads((ROOT / "data/pricing.json").read_text(encoding="utf-8"))["tools"]}
@@ -78,7 +85,7 @@ def verify_annual_contract_cashflow():
     assert f"报价 A 首次扣款 {monthly:.2f}，12 个月 {monthly * 12:.2f}" in budget
     assert f"报价 B 首次扣款 {prepaid:.2f}，12 个月 {prepaid:.2f}" in budget
     for raw in ("USD 69.99/month annual plan", "USD 69.99/月（年度合约）"):
-        ambiguous = run("budget", "1", raw, up_front)
+        ambiguous = run("budget", "1", raw, up_front, success=False)
         assert "付款周期不明确" in ambiguous and "首次扣款" not in ambiguous
     flexible = "USD 104.99/month billed monthly"
     assert "合约口径不同" in run("align", installments, "USD 69.99/month")
@@ -117,7 +124,7 @@ def verify_real_storage_pricing():
     for text in (rate[1], f"USD {unit_price} per GB per month",
                  f"USD {unit_price * 10} per 10 GB per month"):
         assert "按量计费" in run("normalize", text)
-        refused = run("budget", "1", text, "USD 20/month")
+        refused = run("budget", "1", text, "USD 20/month", success=False)
         assert "按量计费" in refused and "首次扣款" not in refused
     for text in (f"Files {rate[1]}", f"Files per GB USD {unit_price}/month"):
         change = json.loads(run("compare-quotes", "Files USD 20/month", text))
@@ -139,17 +146,18 @@ def verify_real_storage_pricing():
 
 
 def main():
+    verify_budget_failure_status()
     verify_real_quote_chain()
     verify_recheck_agenda()
     verify_annual_contract_cashflow()
     verify_real_storage_pricing()
     for quote in ("USD 20/month billed weekly", "USD 20/月每周扣款"):
-        refused = run("budget", "1", quote, "USD 240/year")
+        refused = run("budget", "1", quote, "USD 240/year", success=False)
         assert "不支持该付款周期" in refused and "首次扣款" not in refused
     labelled = run("budget", "1", "USD 20/month (weekly reports)", "USD 240/year")
     assert "报价 A 首次扣款 20.00，12 个月 240.00" in labelled
     print("PASS weekly payments are refused without rejecting a monthly plan with weekly reports")
-    refused = run("budget", "1", "USD 20/month charged every hour", "USD 240/year")
+    refused = run("budget", "1", "USD 20/month charged every hour", "USD 240/year", success=False)
     assert "不支持该付款周期" in refused and "首次扣款" not in refused
     labelled = run("budget", "1", "USD 20/month (hourly reports)", "USD 240/year")
     assert "报价 A 首次扣款 20.00，12 个月 240.00" in labelled
@@ -228,7 +236,7 @@ def main():
         assert "不支持该付款周期" in change["after_issues"][0]
         assert change["before_issues"] == change["changes"] == []
     assert "不支持该付款周期" in run("normalize", quarter)
-    budget = run("budget", "2", "USD 30/member/month", quarter)
+    budget = run("budget", "2", "USD 30/member/month", quarter, success=False)
     assert "不支持该付款周期" in budget and "首次扣款" not in budget
     assert "不支持该付款周期" in run("reprice", "2", "USD 30/member/month", quarter, success=False)
     print("PASS unsupported billing periods are withheld from monthly/annual subscription comparisons")
@@ -475,6 +483,7 @@ def verify_recheck_agenda():
     for tool in tools:
         seen = set()
         archived = False
+        consecutive_misses = 0
         for event in sorted(tool["history"], key=lambda item: item["date"]):
             if date.fromisoformat(event["date"]) > start:
                 continue
@@ -484,15 +493,27 @@ def verify_recheck_agenda():
             seen.add(session)
             if event["change"] == "下架":
                 archived = True
-            elif event["change"] != "未看到价" and event["new_price"].strip():
-                archived = False
+                consecutive_misses = 0
+            elif event["change"] == "未看到价":
+                consecutive_misses += 1
+            else:
+                price = event["new_price"]
+                if re.search(r"[0-9]", price) and re.search(
+                    r"[$¥€£₹]|\b(?:USD|JPY|CNY|EUR|GBP|CAD|AUD|SAR|INR|kr|AC)\b|[0-9]\s*%",
+                    price,
+                ):
+                    archived = False
+                    consecutive_misses = 0
         verified = date.fromisoformat(tool["verified_at"])
         if archived:
             archives.append(tool)
         elif verified > start or verified + timedelta(days=30) <= end:
             due.append((None if verified > start else verified + timedelta(days=30), tool))
-        elif tool["status"] != "verified" and tool["reachable"] == "能打开" and tool["pricing_url"]:
-            gaps.append(tool)
+        elif tool["reachable"] == "能打开" and tool["pricing_url"]:
+            if consecutive_misses >= 2:
+                gaps.append({**tool, "status": "unverified"})
+            elif tool["status"] != "verified":
+                gaps.append(tool)
     due.sort(key=lambda row: (row[0] or date.min, row[1]["key"]))
     gaps.sort(key=lambda tool: (tool["status"] != "partial", tool["key"]))
     for capacity in (20, 22):

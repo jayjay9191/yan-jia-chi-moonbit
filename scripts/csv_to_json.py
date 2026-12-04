@@ -20,9 +20,10 @@ CSV 是原始核验记录（2026-11-08，人工通过云端浏览器实际打开
 原文追加到 note 里（“付费版原文：…”），信息不丢、价格不编。
 
 跑法（项目根目录，只需跑一次；以后改数据只改 JSON）：
-    python3 scripts/csv_to_json.py
+    python3 scripts/csv_to_json.py --output data/pricing-seed.json
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -131,6 +132,9 @@ def parse_rows(csv_path: Path) -> list:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="将旧 CSV 样本导出为新的 JSON 文件")
+    parser.add_argument("--output", type=Path, default=JSON_PATH)
+    args = parser.parse_args()
     rows = parse_rows(CSV_PATH)
     tools = []
     for row in rows:
@@ -186,10 +190,13 @@ def main() -> int:
         "verified_at": VERIFIED_AT,
         "tools": tools,
     }
-    JSON_PATH.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"已生成 {JSON_PATH}：{len(tools)} 个工具")
+    try:
+        with args.output.open("x", encoding="utf-8") as output:
+            output.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    except FileExistsError:
+        print(f"目标文件已经存在：{args.output}。请用 --output 指定新的种子文件。", file=sys.stderr)
+        return 2
+    print(f"已生成 {args.output}：{len(tools)} 个工具")
     return 0
 
 

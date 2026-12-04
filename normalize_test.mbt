@@ -214,6 +214,19 @@ test "normalize free cases" {
 }
 
 ///|
+test "free price requires affirmative evidence and obeys scope conflicts" {
+  for
+    quote in [
+      "Not free", "无免费档", "Free shipping", "USD 0/month billed monthly and billed annually",
+      "USD 0/seat/account/month",
+    ] {
+    assert_eq(norm_kind(quote), "cannot_normalize")
+  }
+  assert_eq(norm_kind("$0"), "free")
+  assert_eq(norm_kind("FREE"), "free")
+}
+
+///|
 test "normalize rejects empty price" {
   assert_eq(norm_kind(""), "cannot_normalize")
   assert_true(norm_reason("").contains("空价格"))
@@ -926,4 +939,61 @@ test "storage meters cannot become fixed subscriptions" {
   }
   assert_eq(norm_cents("USD 20/year"), 167)
   assert_eq(norm_cents("USD 20/user/month"), 2000)
+}
+
+///|
+test "fixed quote amount must be directly marked as currency" {
+  for quote in ["Tier 2 billed monthly in USD", "2 seats billed monthly in USD"] {
+    assert_eq(norm_kind(quote), "cannot_normalize")
+  }
+  assert_eq(norm_cents("20 EUR/month"), 2000)
+  assert_eq(norm_cents("USD20/month"), 2000)
+  assert_eq(norm_cents("USD $20/month"), 2000)
+}
+
+///|
+test "cash cannot round away currency or amount qualifiers" {
+  for
+    quote in [
+      "NZ$10/month", "S$10/month", "MX$10/month", "-\u{202f}USD 10/month", "USD 10 %/month",
+      "USD 10 ¢/month", "$10bn/month", "$10 million/month",
+    ] {
+    assert_true(
+      @yan-jia-chi-moonbit.compare_budget(quote, "USD 20/month", 1) is Err(_),
+    )
+  }
+  assert_eq(norm_cents("US$10/month"), 1000)
+  assert_eq(norm_cents("C$20/month"), 2000)
+}
+
+///|
+test "qualified subscription prices do not promise fixed cashflows" {
+  for
+    quote in [
+      "USD 10/month, not billed annually", "USD 10/month billed monthly and annually",
+      "USD 10/year billed in two instalments", "USD 10/month for the first two months",
+      "USD 10+ per month", "USD ≥10/month",
+    ] {
+    assert_true(
+      @yan-jia-chi-moonbit.compare_budget(quote, "USD 20/month", 1) is Err(_),
+    )
+    assert_true(
+      @yan-jia-chi-moonbit.align_kind(
+        @yan-jia-chi-moonbit.align_prices(quote, "USD 10/month"),
+      ) !=
+      "same",
+    )
+  }
+}
+
+///|
+test "known equivalent payment phrases preserve actual annual cash" {
+  for
+    quote in [
+      "USD 10/month paid once a year", "USD 10/month billed every twelve months",
+      "USD 10/month billed in advance every twelve months",
+    ] {
+    let result = @yan-jia-chi-moonbit.compare_budget(quote, "USD 20/month", 1).unwrap()
+    assert_eq((result.first_charge_a, result.year_a), (12000L, 12000L))
+  }
 }

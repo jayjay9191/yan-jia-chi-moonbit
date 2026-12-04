@@ -85,16 +85,17 @@ pub fn validate_tools(tools : Array[ToolPricing]) -> Array[String] {
   for i in 0..<tools.length() {
     let t = tools[i]
     let tag = "《" + t.name + "》"
-    if t.key == "" {
+    if trim_evidence_field(t.key).is_empty() {
       issues.push(tag + "记录键 key 为空")
     } else if contains_string(seen_keys, t.key) {
       issues.push("记录键 key 重复：" + t.key)
     } else {
       seen_keys.push(t.key)
     }
-    if t.session == "" {
+    if trim_evidence_field(t.session).is_empty() {
       issues.push(tag + "核验会话 session 为空")
     }
+    let sessions : Map[String, Bool] = Map([])
     for j in 0..<t.history.length() {
       let h = t.history[j]
       let htag = tag + "第 \{j + 1} 条变动轨迹"
@@ -104,28 +105,36 @@ pub fn validate_tools(tools : Array[ToolPricing]) -> Array[String] {
       if !is_valid_change(h.change) {
         issues.push(htag + "变动类型不在 6 种以内：" + h.change)
       }
-      if h.session == "" {
+      let session = trim_evidence_field(h.session).to_owned()
+      if session == "" {
         issues.push(htag + "会话为空")
+      } else if sessions.contains(session) {
+        issues.push(htag + "会话重复：" + session)
+      } else {
+        sessions[session] = true
       }
       if h.change == "涨价" || h.change == "降价" {
         if h.old_price == "" || h.new_price == "" {
           issues.push(htag + "涨价/降价必须新旧价俱全")
         } else if h.old_price == h.new_price {
           issues.push(htag + "涨价/降价新旧价相同：假轨迹")
+        } else if compare_repricing(h.old_price, h.new_price, 1) is Ok(cost) &&
+          movement_contradicts(h.change, cost.year_b - cost.year_a) {
+          issues.push(htag + "声明的变动方向与金额不一致")
         }
       }
     }
-    if t.name == "" {
+    if trim_evidence_field(t.name).is_empty() {
       issues.push("第 \{i + 1} 个工具没有名字")
     } else if contains_string(seen_names, t.name) {
       issues.push("工具名字重复：" + t.name)
     } else {
       seen_names.push(t.name)
     }
-    if !t.pricing_url.has_prefix("https://") {
+    if !has_https_source_host(t.pricing_url) {
       issues.push(
         tag +
-        "定价页 URL 必须以 https:// 开头，现在是：" +
+        "定价页 URL 必须以 https:// 开头、包含主机且无凭据，现在是：" +
         t.pricing_url,
       )
     }
@@ -210,10 +219,10 @@ pub fn validate_tools(tools : Array[ToolPricing]) -> Array[String] {
         "”：看不到页面就没法核验价格",
       )
     }
-    if t.free_tier == "" {
+    if trim_evidence_field(t.free_tier).is_empty() {
       issues.push(tag + "免费版字段为空")
     }
-    if t.student_discount == "" {
+    if trim_evidence_field(t.student_discount).is_empty() {
       issues.push(
         tag +
         "学生/教育优惠字段为空（“未见”也是明确表态，不能空着）",

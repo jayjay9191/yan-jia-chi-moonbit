@@ -10,9 +10,10 @@
 然后跑 moon fmt && moon test。
 """
 
-import json
 import sys
 from pathlib import Path
+
+from generate_data import mbt_str, read_json
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = ROOT / "data" / "pricing.json"
@@ -45,33 +46,14 @@ def billing_category(billing: str) -> str:
     return "其他"
 
 
-def mbt_str(s: str) -> str:
-    out = []
-    for ch in s:
-        if ch == "\\":
-            out.append("\\\\")
-        elif ch == '"':
-            out.append('\\"')
-        elif ch == "\n":
-            out.append("\\n")
-        elif ch == "\t":
-            out.append("\\t")
-        elif ord(ch) < 0x20:
-            out.append("\\u{%04x}" % ord(ch))
-        else:
-            out.append(ch)
-    return '"' + "".join(out) + '"'
-
-
 def main() -> int:
-    with open(JSON_PATH, encoding="utf-8") as f:
-        data = json.load(f)
+    data = read_json(JSON_PATH)
     tools = data["tools"]
     parts = [HEADER.rstrip("\n"), ""]
     for t in tools:
         name = t["name"]
         parts.append("///|")
-        parts.append(f"test \"generated: {name} status\" {{")
+        parts.append("test " + mbt_str(f"generated: {name} status") + " {")
         parts.append("  match @yan-jia-chi-moonbit.tool_by_name(" + mbt_str(name) + ") {")
         parts.append("    Some(t) => {")
         parts.append(

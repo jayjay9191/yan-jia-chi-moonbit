@@ -24,10 +24,13 @@
 注意：本脚本不联网、不改状态口径；找不到价的记录保持“未核验到”留空。
 """
 
+import argparse
 import json
 import re
-import sys
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from generate_data import read_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PRICING_JSON = ROOT / "data" / "pricing.json"
@@ -133,6 +136,34 @@ RECHECK3_FILES = [
 ]
 
 
+def record_recheck(tool: dict, observation: dict, *, bump: bool) -> tuple[bool, bool]:
+    """Store the original observation. Only a current observation may update the live quote."""
+    day = observation["date"]
+    change = observation["change"]
+    if change not in CHANGES:
+        print(f"跳过不明变动类型：{tool['key']} {change}")
+        return False, False
+    history = tool.setdefault("history", [])
+    current = day >= tool["verified_at"] and not any(
+        item["date"] > day and item["change"] in {"涨价", "降价", "新档位", "下架"}
+        for item in history
+    )
+    if change in ("涨价", "降价"):
+        if current and not observation["old_price"].strip():
+            observation["old_price"] = tool["paid_price"]
+        old_price = observation["old_price"].strip()
+        new_price = observation["new_price"].strip()
+        if not old_price or not new_price or old_price == new_price:
+            print(f"跳过缺少原始涨降价证据的复核：{tool['key']} {day}")
+            return False, False
+        if current:
+            tool["paid_price"] = observation["new_price"]
+    history.append(observation)
+    if current and bump and change != "未看到价":
+        tool["verified_at"] = day
+    return True, current
+
+
 def apply_recheck3(tools: list) -> int:
     """应用第三次复核结论，返回新增轨迹条数。幂等：同一会话只记一次。
     part2 里 upgrade=true 且 change 为“无变化”的记录，状态升为已核验
@@ -147,7 +178,7 @@ def apply_recheck3(tools: list) -> int:
         if not p.exists():
             print(f"跳过 {path}（不存在）")
             continue
-        results = json.loads(p.read_text(encoding="utf-8"))["results"]
+        results = read_json(p)["results"]
         for r in results:
             t = by_key.get(r["key"])
             if t is None:
@@ -166,14 +197,10 @@ def apply_recheck3(tools: list) -> int:
                 "new_price": r.get("new_price", ""),
                 "note": "复核：" + r.get("note", ""),
             }
-            if r["change"] in ("涨价", "降价"):
-                entry["old_price"] = t["paid_price"]
-                entry["new_price"] = r["new_price"]
-                t["paid_price"] = r["new_price"]
-            t.setdefault("history", []).append(entry)
-            if r.get("bump"):
-                t["verified_at"] = RECHECK3_DATE
-            if r.get("upgrade") and r["change"] == "无变化":
+            added, current = record_recheck(t, entry, bump=r.get("bump", False))
+            if not added:
+                continue
+            if current and r.get("upgrade") and r["change"] == "无变化":
                 t["status"] = "verified"
                 print(f"升级：{t['name']} 部分核验 → 已核验（复核确认记录价与官网完整价目表逐字一致）")
             applied += 1
@@ -194,6 +221,8 @@ RECHECK4_FILES = [
 
 # part3 有 36 条 status 写了中文（已核验/部分核验），归一化成英文口径。
 STATUS_CN = {"已核验": "verified", "部分核验": "partial", "未核验到": "unverified"}
+# The stored record was renamed after the R4 observation was collected.
+R4_PRIOR_NAMES = {"APV-0884": ("Táve", "Táve (现 VSCO Workspace)")}
 
 
 def apply_recheck4(tools: list) -> int:
@@ -207,7 +236,7 @@ def apply_recheck4(tools: list) -> int:
       DappRadar 的质押押金不是现金订阅价，改记未看到价）。
     - change 下架：只追加轨迹 + bump，不动 paid_price/status（沿用 R2 Cline 的先例）。
     - upgrade=true 且 change 为“无变化”：部分核验升已核验（沿用 R3 的规则）。
-    - 名字允许改名前缀匹配（如 Táve → Táve (现 VSCO Workspace)），同 key 才接受。"""
+    - 只接受准确名称或有记录键和前后名称证据的已知改名。"""
     by_key = {t["key"]: t for t in tools}
     by_name = {t["name"]: t for t in tools}
     applied = 0
@@ -219,7 +248,7 @@ def apply_recheck4(tools: list) -> int:
         if not p.exists():
             print(f"跳过 {path}（不存在）")
             continue
-        results = json.loads(p.read_text(encoding="utf-8"))["results"]
+        results = read_json(p)["results"]
         for r in results:
             t = by_key.get(r["key"])
             if t is None and r["key"].startswith("AE-"):
@@ -227,7 +256,8 @@ def apply_recheck4(tools: list) -> int:
             if t is None:
                 print(f"跳过未知记录键：{r['key']}（{r['name']}）")
                 continue
-            if t["name"] != r["name"] and not t["name"].startswith(r["name"]):
+            known_rename = (r["name"], t["name"]) == R4_PRIOR_NAMES.get(t["key"])
+            if not r["name"].strip() or (t["name"] != r["name"] and not known_rename):
                 print(f"跳过名字不符：{r['key']} 表里是 {t['name']}，复核写的是 {r['name']}")
                 continue
             if t["name"] != r["name"]:
@@ -268,12 +298,11 @@ def apply_recheck4(tools: list) -> int:
                 "new_price": r.get("new_price", ""),
                 "note": "复核：" + r.get("note", ""),
             }
-            if r["change"] in ("涨价", "降价"):
-                entry["old_price"] = t["paid_price"]
-                entry["new_price"] = r["new_price"]
-                t["paid_price"] = r["new_price"]
-            elif r["change"] == "新档位":
+            if r["change"] == "新档位":
                 new_status = STATUS_CN.get(r.get("status", ""), r.get("status", ""))
+                if new_status not in ("verified", "partial") or not r.get("paid_price", "").strip():
+                    print(f"跳过缺少有效报价或核验状态的新档位：{t['key']}")
+                    continue
                 if new_status == "verified" and ("转述" in r.get("note", "") or "非官网" in r.get("note", "")):
                     print(f"降级：{t['name']} 二手转述来源不升已核验，只给部分核验")
                     new_status = "partial"
@@ -285,16 +314,16 @@ def apply_recheck4(tools: list) -> int:
                 if r.get("reachable") == "未直接打开":
                     print(f"归一化 reachable：{t['name']} 未直接打开 → 能打开（官网页已找到，来源见 note）")
                     r = {**r, "reachable": "能打开"}
-                for f in ("paid_price", "currency", "billing", "reachable", "free_tier", "student_discount"):
-                    if f in r:
-                        t[f] = r[f]
-                if new_status in ("verified", "partial"):
-                    t["status"] = new_status
-                entry["new_price"] = r.get("paid_price", "")
-            t.setdefault("history", []).append(entry)
-            if r.get("bump"):
-                t["verified_at"] = RECHECK4_DATE
-            if r.get("upgrade") and r["change"] == "无变化":
+                entry["new_price"] = r["paid_price"]
+            added, current = record_recheck(t, entry, bump=r.get("bump", False))
+            if not added:
+                continue
+            if current and r["change"] == "新档位":
+                for field in ("paid_price", "currency", "billing", "reachable", "free_tier", "student_discount"):
+                    if field in r:
+                        t[field] = r[field]
+                t["status"] = new_status
+            if current and r.get("upgrade") and r["change"] == "无变化":
                 t["status"] = "verified"
             applied += 1
         print(f"应用 {path}：累计新增轨迹 {applied} 条")
@@ -329,7 +358,7 @@ def apply_recheck5(tools: list) -> int:
         if not p.exists():
             print(f"跳过 {path}（不存在）")
             continue
-        results = json.loads(p.read_text(encoding="utf-8"))["results"]
+        results = read_json(p)["results"]
         for r in results:
             t = by_key.get(r["key"])
             if t is None:
@@ -348,10 +377,11 @@ def apply_recheck5(tools: list) -> int:
                 "new_price": r.get("new_price", ""),
                 "note": "复核：" + r.get("note", ""),
             }
-            t.setdefault("history", []).append(entry)
-            if r.get("bump"):
-                t["verified_at"] = RECHECK5_DATE
-            applied += 1
+            if r["change"] not in ("无变化", "未看到价"):
+                print(f"跳过 R5 不支持的变动类型：{t['key']} {r['change']}")
+                continue
+            added, _ = record_recheck(t, entry, bump=r.get("bump", False))
+            applied += int(added)
         print(f"应用 {path}：累计新增轨迹 {applied} 条")
     return applied
 
@@ -365,7 +395,7 @@ def apply_recheck2(tools: list) -> int:
         if not p.exists():
             print(f"跳过 {path}（不存在）")
             continue
-        results = json.loads(p.read_text(encoding="utf-8"))["results"]
+        results = read_json(p)["results"]
         for r in results:
             t = by_key.get(r["key"])
             if t is None:
@@ -384,14 +414,10 @@ def apply_recheck2(tools: list) -> int:
                 "new_price": r.get("new_price", ""),
                 "note": "复核：" + r.get("note", ""),
             }
-            if r["change"] in ("涨价", "降价"):
-                entry["old_price"] = t["paid_price"]
-                entry["new_price"] = r["new_price"]
-                t["paid_price"] = r["new_price"]
-            t.setdefault("history", []).append(entry)
-            if r.get("bump"):
-                t["verified_at"] = RECHECK2_DATE
-            if t["name"] in STATUS_UPGRADES and r["change"] == "无变化":
+            added, current = record_recheck(t, entry, bump=r.get("bump", False))
+            if not added:
+                continue
+            if current and t["name"] in STATUS_UPGRADES and r["change"] == "无变化":
                 t["status"] = "verified"
                 print(f"升级：{t['name']} 部分核验 → 已核验（复核确认记录价与官网完整价目表逐字一致）")
             applied += 1
@@ -413,12 +439,12 @@ BATCH_FIXES = {
     },
 }
 
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 CHANGES = {"无变化", "涨价", "降价", "下架", "新档位", "未看到价"}
 
 
 def valid_date(s: str) -> bool:
-    if not DATE_RE.match(s):
+    if not DATE_RE.fullmatch(s):
         return False
     y, m, d = int(s[0:4]), int(s[5:7]), int(s[8:10])
     if m < 1 or m > 12 or d < 1 or d > 31:
@@ -431,7 +457,8 @@ def valid_date(s: str) -> bool:
 def is_rate_only(price: str) -> bool:
     """纯费率价：只有百分比、没有固定金额（如 Patreon 平台费为收入的 10%）。
     货币符号检查不适用；货币按官网市场记 USD（先例：Klarna、Wise）。"""
-    return "%" in price and "$" not in price and "¥" not in price
+    currency = r"[$¥€£₹]|\b(?:USD|JPY|CNY|EUR|GBP|CAD|AUD|SAR|INR|TWD|HKD|BRL|kr|AC)\b"
+    return bool(re.search(r"[0-9]\s*%", price)) and not re.search(currency, price)
 
 
 # 每种货币在付费价里应有的符号/标记，与 validate.mbt 的 currency_symbol 一致。
@@ -452,6 +479,18 @@ CURRENCY_SYMBOLS = {
 }
 
 
+def has_https_source_host(source: str) -> bool:
+    if not source.startswith("https://") or any(
+        ch.isspace() or ch == "\\" or ord(ch) <= 31 or ord(ch) == 127 for ch in source
+    ):
+        return False
+    try:
+        url = urlsplit(source)
+        return bool(url.hostname) and "@" not in url.netloc
+    except ValueError:
+        return False
+
+
 def mirror_validate(tools: list) -> list:
     """Python 镜像 validate.mbt 的全部 14 项检查，返回问题列表。
     货币口径与 validate.mbt 的 currency_symbol 一致（R4 起 11 种）：
@@ -461,22 +500,22 @@ def mirror_validate(tools: list) -> list:
     seen_keys = set()
     for t in tools:
         tag = f"《{t['name']}》"
-        if not t.get("key"):
+        if not t.get("key", "").strip():
             issues.append(tag + "记录键 key 为空")
         elif t["key"] in seen_keys:
             issues.append("记录键 key 重复：" + t["key"])
         else:
             seen_keys.add(t["key"])
-        if not t.get("session"):
+        if not t.get("session", "").strip():
             issues.append(tag + "核验会话 session 为空")
-        if not t["name"]:
+        if not t["name"].strip():
             issues.append(tag + "名字为空")
         elif t["name"] in seen_names:
             issues.append("名字重复：" + t["name"])
         else:
             seen_names.add(t["name"])
-        if not t["pricing_url"].startswith("https://"):
-            issues.append(tag + "定价页 URL 不是 https://")
+        if not has_https_source_host(t["pricing_url"]):
+            issues.append(tag + "定价页 URL 必须是包含主机、无凭据的 HTTPS 地址")
         status = t["status"]
         if t["paid_price"] == "" and status != "unverified":
             issues.append(tag + "空价格 + 非未核验到 = 冒充")
@@ -503,18 +542,24 @@ def mirror_validate(tools: list) -> list:
             issues.append(tag + "reachable 不在三档内：" + t["reachable"])
         if t["reachable"] in ("打不开", "受限") and status != "unverified":
             issues.append(tag + "页面打不开/受限却标已核验/部分核验")
-        if not t["free_tier"]:
+        if not t["free_tier"].strip():
             issues.append(tag + "免费版为空")
-        if not t["student_discount"]:
+        if not t["student_discount"].strip():
             issues.append(tag + "学生优惠为空")
+        seen_sessions = set()
         for j, h in enumerate(t.get("history", [])):
             htag = f"{tag}第 {j + 1} 条变动轨迹"
             if not valid_date(h["date"]):
                 issues.append(htag + "日期格式不对：" + h["date"])
             if h["change"] not in CHANGES:
                 issues.append(htag + "变动类型不在 6 种以内：" + h["change"])
-            if not h["session"]:
+            session = h["session"].strip()
+            if not session:
                 issues.append(htag + "会话为空")
+            elif session in seen_sessions:
+                issues.append(htag + "会话重复：" + session)
+            else:
+                seen_sessions.add(session)
             if h["change"] in ("涨价", "降价"):
                 if not h["old_price"] or not h["new_price"]:
                     issues.append(htag + "涨价/降价必须新旧价俱全")
@@ -543,17 +588,11 @@ def apply_reverify(tools: list) -> None:
                 "date": RECHECK_DATE,
                 "session": RECHECK_SESSION,
                 "change": r["change"],
-                "old_price": "",
-                "new_price": "",
+                "old_price": r.get("old_price", ""),
+                "new_price": r.get("new_price", ""),
                 "note": r["note"],
             }
-            if r["change"] in ("涨价", "降价"):
-                entry["old_price"] = t["paid_price"]
-                entry["new_price"] = r["new_price"]
-                t["paid_price"] = r["new_price"]
-            t["history"].append(entry)
-            if r["bump"]:
-                t["verified_at"] = RECHECK_DATE
+            record_recheck(t, entry, bump=r["bump"])
 
 
 def merge_batches(tools: list, only: str | None = None) -> int:
@@ -561,14 +600,17 @@ def merge_batches(tools: list, only: str | None = None) -> int:
     only 指定单个批次字母（如 "A"）时只合并该批。"""
     existing = {t["name"] for t in tools}
     added = 0
-    next_key = len(tools) + 1
+    next_key = 1 + max(
+        (int(match[1]) for row in tools if (match := re.fullmatch(r"APV-([0-9]+)", row.get("key", "")))),
+        default=0,
+    )
     letters = [only] if only else BATCH_LETTERS
     for letter in letters:
         path = BATCH_DIR / f"batch_{letter}.json"
         if not path.exists():
             print(f"跳过 {path}（不存在）")
             continue
-        batch = json.loads(path.read_text(encoding="utf-8"))
+        batch = read_json(path)
         batch_tools = batch["tools"] if isinstance(batch, dict) else batch
         for t in batch_tools:
             name = t["name"]
@@ -591,28 +633,22 @@ def merge_batches(tools: list, only: str | None = None) -> int:
 
 
 def main() -> int:
-    reverify_only = "--reverify-only" in sys.argv
-    recheck2_only = "--recheck2-only" in sys.argv
-    recheck3_only = "--recheck3-only" in sys.argv
-    recheck4_only = "--recheck4-only" in sys.argv
-    recheck5_only = "--recheck5-only" in sys.argv
-    only = None
-    if "--only" in sys.argv:
-        only = sys.argv[sys.argv.index("--only") + 1].upper()
-    data = json.loads(PRICING_JSON.read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description="合并定价扩量与复核批次")
+    selection = parser.add_mutually_exclusive_group()
+    handlers = [apply_reverify, apply_recheck2, apply_recheck3, apply_recheck4, apply_recheck5]
+    for flag, handler in zip(("reverify", "recheck2", "recheck3", "recheck4", "recheck5"), handlers, strict=True):
+        selection.add_argument(f"--{flag}-only", dest="recheck", action="store_const", const=handler)
+    selection.add_argument("--only", type=str.upper, choices=BATCH_LETTERS, help="指定一个扩量批次")
+    args = parser.parse_args()
+    data = read_json(PRICING_JSON)
     tools = data["tools"]
     # 先给原始 20 条分配 key（按当前 JSON 顺序）
     for i, t in enumerate(tools):
         if not t.get("key"):
             t["key"] = f"APV-{i + 1:04d}"
-    apply_reverify(tools)
-    applied2 = apply_recheck2(tools)
-    applied3 = apply_recheck3(tools)
-    applied4 = apply_recheck4(tools)
-    applied5 = apply_recheck5(tools)
-    added = 0
-    if not reverify_only and not recheck2_only and not recheck3_only and not recheck4_only and not recheck5_only:
-        added = merge_batches(tools, only=only)
+    selected = [args.recheck] if args.recheck else handlers
+    recheck_added = sum(handler(tools) or 0 for handler in selected)
+    added = merge_batches(tools, only=args.only) if args.recheck is None else 0
     issues = mirror_validate(tools)
     if issues:
         print(f"镜像校验发现 {len(issues)} 个问题，不写盘：")
@@ -625,7 +661,7 @@ def main() -> int:
     )
     from collections import Counter
 
-    print(f"写盘完成：共 {len(tools)} 条（新增 {added} 条，R2 复核轨迹 {applied2} 条，R3 复核轨迹 {applied3} 条，R4 复核轨迹 {applied4} 条，R5 复核轨迹 {applied5} 条）")
+    print(f"写盘完成：共 {len(tools)} 条（扩量 {added} 条，R2–R5 新增复核轨迹 {recheck_added} 条）")
     print(f"状态：{dict(Counter(t['status'] for t in tools))}")
     print(f"history 总条数：{sum(len(t.get('history', [])) for t in tools)}")
     print("下一步：python3 scripts/generate_data.py && python3 scripts/generate_tests.py")

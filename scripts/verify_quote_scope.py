@@ -224,6 +224,30 @@ def synthetic_windows(bounds):
     return rates
 
 
+def verify_window_field_names():
+    correct = synthetic_windows([(0, 1000, 0, None)])[0]
+    typo = dict(correct, max_input_token=correct["max_input_tokens"])
+    del typo["max_input_tokens"]
+    usage = [group(1000, 1, 1)]
+    assert "no token rate" in estimate(
+        [correct], usage, ok=False, command="estimate-token-windows")
+    assert "max_input_token" in estimate(
+        [typo], usage, ok=False, command="estimate-token-windows")
+    cached = [dict(usage=usage[0], cached_input_tokens="0")]
+    assert "max_input_token" in estimate(
+        [dict(window=typo, cache_hit_minor="1")], cached,
+        ok=False, command="estimate-token-cache")
+    precise_window = dict(typo)
+    for side in ("input", "output"):
+        precise_window[side] = dict(precise_window[side])
+        del precise_window[side]["amount_minor"]
+    assert "max_input_token" in estimate(
+        [dict(window=precise_window, input_rate_minor="1",
+              cache_hit_rate_minor="0.5", output_rate_minor="1")],
+        cached, ok=False, command="estimate-token-cache-precise")
+    print("PASS misspelled rate window bounds are rejected in all window CLIs")
+
+
 def verify_staggered_windows():
     # A wide low-output window remains eligible after many later short windows expire.
     limit = 2**63 - 1
@@ -400,6 +424,7 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("enable Python assertions (remove -O or PYTHONOPTIMIZE)")
+    verify_window_field_names()
     if args.quick:
         verify_token_windows()
         verify_precise_token_rates()

@@ -681,7 +681,8 @@ test "empty session is an issue" {
 
 ///|
 test "valid history entries pass" {
-  let t = with_history(valid_tool(), [recheck_entry(), price_up_entry()])
+  let distinct = { ..price_up_entry(), session: "20261115-R2", }
+  let t = with_history(valid_tool(), [recheck_entry(), distinct])
   let issues = validate_tools([t])
   assert_eq(issues.length(), 0)
 }
@@ -826,4 +827,38 @@ test "a percent sign requires a numeric rate to omit a currency marker" {
     let validated = validate_tools([{ ..valid_tool(), paid_price, }])
     assert_eq(validated.is_empty(), paid_price.has_prefix("平台费"))
   }
+}
+
+///|
+test "validate rejects direction mismatches with comparable fixed quotes" {
+  let event = {
+    ..price_up_entry(),
+    change: "降价",
+    old_price: "Basic $10/月",
+    new_price: "Basic $12/月",
+  }
+  let issues = validate_tools([with_history(valid_tool(), [event])])
+  assert_true(
+    issues.iter().any(issue => issue.contains("变动方向与金额不一致")),
+  )
+}
+
+///|
+test "validate rejects repeated history session even with extra spaces" {
+  let event = recheck_entry()
+  let repeat = { ..event, session: " " + event.session + "　", }
+  let issues = validate_tools([with_history(valid_tool(), [event, repeat])])
+  assert_true(issues.iter().any(issue => issue.contains("会话重复")))
+}
+
+///|
+test "validate rejects an empty URL host and blank identity fields" {
+  let tool = {
+    ..valid_tool(),
+    key: "　",
+    name: " ",
+    session: "\t",
+    pricing_url: "https://",
+  }
+  assert_eq(validate_tools([tool]).length(), 4)
 }

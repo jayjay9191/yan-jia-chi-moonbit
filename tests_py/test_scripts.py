@@ -13,6 +13,8 @@ import sys
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -65,6 +67,15 @@ class TestGenerateData(unittest.TestCase):
 
 
 class TestCsvImport(unittest.TestCase):
+    def test_seed_import_never_overwrites_the_existing_ledger(self):
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "pricing.json"
+            original = '{"tools": [{"name": "existing full ledger"}]}'
+            path.write_text(original, encoding="utf-8")
+            with patch.object(csv_to_json, "JSON_PATH", path), patch.object(sys, "argv", ["csv_to_json.py"]):
+                self.assertEqual(csv_to_json.main(), 2)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+
     def test_parse_rows_count(self):
         rows = csv_to_json.parse_rows(csv_to_json.CSV_PATH)
         self.assertEqual(len(rows), 20)
@@ -144,6 +155,25 @@ class TestGenerateTests(unittest.TestCase):
         data = json.loads((ROOT / "data" / "pricing.json").read_text(encoding="utf-8"))
         self.assertIn(f"{len(data['tools'])} 条测试", buf.getvalue())
 
+    def test_generator_escapes_test_names_containing_quotes(self):
+        with TemporaryDirectory() as scratch:
+            source_path = Path(scratch) / "one.json"
+            target = Path(scratch) / "generated.mbt"
+            tool = dict(name='Quoted "Pro"', currency="USD", status="verified",
+                        billing="按月", verified_at="2026-11-15", reachable="能打开",
+                        key="APV-1234", session="one")
+            source_path.write_text(json.dumps({"tools": [tool]}), encoding="utf-8")
+            with (
+                patch.object(generate_tests, "JSON_PATH", source_path),
+                patch.object(generate_tests, "OUT_PATH", target),
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(generate_tests.main(), 0)
+            self.assertIn(
+                r'test "generated: Quoted \"Pro\" status" {',
+                target.read_text(encoding="utf-8"),
+            )
+
     def test_billing_category_matches_moonbit(self):
         self.assertEqual(generate_tests.billing_category("按量，无月/年订阅"), "按量")
         self.assertEqual(generate_tests.billing_category("按月，年付最高省16%"), "按月")
@@ -168,6 +198,7 @@ class TestMirrorValidate(unittest.TestCase):
             "reachable": "能打开",
             "verified_at": "2026-11-15",
             "status": "verified",
+            "note": "test fixture",
             "history": [],
         }
         t.update(over)
@@ -198,6 +229,114 @@ class TestMirrorValidate(unittest.TestCase):
         issues = merge_batches.mirror_validate([t])
         self.assertEqual(len(issues), 1)
         self.assertIn("没有 €", issues[0])
+
+
+    def _apply(self, handler, tag, tool, **observation):
+        row = {"key": tool["key"], "name": tool["name"], **observation}
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "recheck.json"
+            path.write_text(json.dumps({"results": [row]}), encoding="utf-8")
+            with patch.object(merge_batches, f"RECHECK{tag}_FILES", [path]), redirect_stdout(io.StringIO()):
+                return handler([tool])
+
+    def test_late_import_preserves_current_fee_and_historical_original_price(self):
+        t = self._tool(paid_price="$30/月", verified_at="2026-11-30")
+        batch = dict(change="涨价", old_price="$10/月", new_price="$12/月", bump=True)
+        self.assertEqual(self._apply(merge_batches.apply_recheck4, 4, t, **batch), 1)
+        self.assertEqual((t["paid_price"], t["verified_at"]), ("$30/月", "2026-11-30"))
+        self.assertEqual(t["history"][0]["old_price"], "$10/月")
+        self.assertEqual(t["history"][0]["new_price"], "$12/月")
+        self.assertEqual(self._apply(merge_batches.apply_recheck4, 4, t, **batch), 0)
+
+    def test_recheck_rejects_empty_and_truncated_identity(self):
+        for reported_name in ("", "Pro Ser"):
+            with self.subTest(reported_name=reported_name):
+                tool = self._tool(name="Pro Service", paid_price="$10/月")
+                self.assertEqual(self._apply(
+                    merge_batches.apply_recheck4, 4, tool, name=reported_name,
+                    change="涨价", old_price="$10/月", new_price="$12/月", bump=True,
+                ), 0)
+                self.assertEqual((tool["paid_price"], tool["history"]), ("$10/月", []))
+        known_alias = self._tool(key="APV-0884", name="Táve (现 VSCO Workspace)")
+        self.assertEqual(self._apply(
+            merge_batches.apply_recheck4, 4, known_alias, name="Táve", change="无变化",
+        ), 1)
+
+    def test_missed_capture_cannot_extend_verified_date(self):
+        t = self._tool(verified_at="2026-11-08")
+        self.assertEqual(self._apply(
+            merge_batches.apply_recheck5, 5, t, change="未看到价", bump=True,
+        ), 1)
+        self.assertEqual(t["verified_at"], "2026-11-08")
+        self.assertEqual(t["history"][0]["change"], "未看到价")
+
+    def test_unverified_new_amount_cannot_inherit_old_verified_status(self):
+        for status in ("", "unverified"):
+            with self.subTest(status=status):
+                tool = self._tool(paid_price="$30/月")
+                self.assertEqual(self._apply(
+                    merge_batches.apply_recheck4, 4, tool, change="新档位",
+                    paid_price="$12/月", status=status, bump=True,
+                ), 0)
+                self.assertEqual((tool["paid_price"], tool["status"]), ("$30/月", "verified"))
+                self.assertEqual(tool["history"], [])
+
+    def test_mirror_does_not_accept_whitespace_identifiers_or_empty_host(self):
+        t = self._tool(key="  ", session="　", name="   ", pricing_url="https://")
+        self.assertEqual(len(merge_batches.mirror_validate([t])), 4)
+        self.assertFalse(merge_batches.valid_date("2026-12-04\n"))
+        self.assertFalse(merge_batches.is_rate_only("€ 11/month plus 3%"))
+        self.assertFalse(merge_batches.is_rate_only("% discount"))
+
+    def test_generate_and_import_reject_duplicate_json_keys_without_writing(self):
+        with TemporaryDirectory() as scratch:
+            data = Path(scratch) / "pricing.json"
+            output = Path(scratch) / "generated.mbt"
+            valid_row = json.dumps(self._tool(), ensure_ascii=False)
+            duplicate = valid_row.replace('"paid_price":', '"paid_price": "altered", "paid_price":')
+            data.write_text('{"tools": [' + duplicate + ']}', encoding="utf-8")
+            for generator in (generate_data, generate_tests):
+                with patch.object(generator, "JSON_PATH", data), patch.object(generator, "OUT_PATH", output):
+                    with self.assertRaisesRegex(ValueError, "paid_price"):
+                        generator.main()
+                    self.assertFalse(output.exists())
+            original = data.read_bytes()
+            with patch.object(merge_batches, "PRICING_JSON", data), patch.object(sys, "argv", ["merge_batches.py"]):
+                with self.assertRaisesRegex(ValueError, "paid_price"):
+                    merge_batches.main()
+            self.assertEqual(data.read_bytes(), original)
+
+    def test_append_uses_highest_existing_key_even_with_an_interior_gap(self):
+        rows = [
+            self._tool(key="APV-0001", name="One"),
+            self._tool(key="APV-0003", name="Three"),
+        ]
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "batch_A.json"
+            path.write_text(json.dumps([self._tool(name="New")]), encoding="utf-8")
+            with patch.object(merge_batches, "BATCH_DIR", Path(scratch)), redirect_stdout(io.StringIO()):
+                self.assertEqual(merge_batches.merge_batches(rows, only="A"), 1)
+        self.assertEqual([row["key"] for row in rows], ["APV-0001", "APV-0003", "APV-0004"])
+
+    def test_named_recheck_flag_runs_only_that_recheck(self):
+        with TemporaryDirectory() as scratch:
+            data = Path(scratch) / "pricing.json"
+            data.write_text(json.dumps({"tools": [self._tool()]}), encoding="utf-8")
+            with (
+                patch.object(merge_batches, "PRICING_JSON", data),
+                patch.object(sys, "argv", ["merge_batches.py", "--recheck2-only"]),
+                patch.object(merge_batches, "apply_reverify") as r1,
+                patch.object(merge_batches, "apply_recheck2", return_value=0) as r2,
+                patch.object(merge_batches, "apply_recheck3", return_value=0) as r3,
+                patch.object(merge_batches, "apply_recheck4", return_value=0) as r4,
+                patch.object(merge_batches, "apply_recheck5", return_value=0) as r5,
+                patch.object(merge_batches, "merge_batches") as expand,
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(merge_batches.main(), 0)
+                r2.assert_called_once()
+                for other in (r1, r3, r4, r5, expand):
+                    other.assert_not_called()
 
 
 if __name__ == "__main__":

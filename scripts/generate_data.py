@@ -64,6 +64,20 @@ STATUS_MAP = {
 }
 
 
+def _unique_object(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"JSON 字段重复：{key}")
+        fields[key] = value
+    return fields
+
+
+def read_json(path: Path):
+    with path.open(encoding="utf-8") as stream:
+        return json.load(stream, object_pairs_hook=_unique_object)
+
+
 def mbt_str(s: str) -> str:
     """转义成 MoonBit 字符串字面量。"""
     out = []
@@ -120,8 +134,7 @@ def emit_tool(t: dict) -> str:
 
 
 def main() -> int:
-    with open(JSON_PATH, encoding="utf-8") as f:
-        data = json.load(f)
+    data = read_json(JSON_PATH)
     tools = data["tools"]
     parts = [HEADER.rstrip("\n"), ""]
     # Split the generated source into blocks for the compiler's text segment limit.

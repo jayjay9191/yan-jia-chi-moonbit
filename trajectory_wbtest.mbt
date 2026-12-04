@@ -62,7 +62,7 @@ test "two trailing unobserved events downgrade the current verdict" {
 test "one observation failure does not downgrade and later observation recovers" {
   let tool = trajectory_tool("Tana")
   let missing = history_event("未看到价", "", "")
-  let seen = history_event("无变化", "", "", session="third")
+  let seen = history_event("无变化", "$10/月", "$10/月", session="third")
   assert_eq(
     analyze_trajectory({ ..tool, history: [missing], }).status,
     "保留原核验状态",
@@ -458,4 +458,72 @@ test "delisted archives stay stopped until a new observed price returns" {
       "停止报价复核",
     ),
   )
+}
+
+///|
+test "unobserved or archived quotes require positive price evidence to resume" {
+  let tool = trajectory_tool("Tana")
+  let missing = history_event("未看到价", "", "", session="missed-one")
+  let later = { ..missing, session: "missed-two", }
+  let note_only = history_event("无变化", "", "", session="note-only")
+  let unobserved = { ..tool, history: [missing, later, note_only], }
+  assert_eq(
+    analyze_trajectory(unobserved).status,
+    "数据不可观测，降级为未核验",
+  )
+  let removed = history_event("下架", "$10/月", "", session="delist")
+  let unknown = history_event("新档位", "", "未公布", session="reopened")
+  let paused = { ..tool, history: [removed, unknown], }
+  assert_eq(
+    analyze_trajectory(paused).status,
+    "已下架，停止复核，保留历史",
+  )
+}
+
+///|
+test "review agenda recovers a verified quote after its two latest missed captures" {
+  let tool = {
+    ..trajectory_tool("Tana"),
+    status: Verified,
+    verified_at: "2026-11-30",
+    history: [
+      history_event(
+        "未看到价",
+        "",
+        "",
+        date="2026-12-02",
+        session="missed-one",
+      ),
+      history_event(
+        "未看到价",
+        "",
+        "",
+        date="2026-12-03",
+        session="missed-two",
+      ),
+    ],
+  }
+  let agenda = recheck_agenda(
+    [tool],
+    "2026-12-04",
+    "2026-12-04",
+    1,
+    include_gaps=true,
+  )
+  assert_eq(agenda.gap_count, 1)
+  assert_eq(agenda.assignments[0].reason, "evidence-gap")
+}
+
+///|
+test "historical queue does not use dates and price recoveries from the future" {
+  let tool = trajectory_tool("Cline")
+  let queue = recheck_queue([tool], date_to_days("2026-11-15"))
+  assert_true(queue[0].reason.contains("停止报价复核"))
+  assert_eq(queue[0].verified_at, "")
+}
+
+///|
+test "archived real OhmConnect is excluded from stale report counts" {
+  let archived = trajectory_tool("OhmConnect")
+  assert_eq(build_report([archived], date_to_days("2027-01-10")).stale_count, 0)
 }

@@ -115,6 +115,7 @@ Zotero 的 2 GB 档是固定年费 USD 20，从命名套餐和年费可复跑订
 `estimate_token_window_cost` 同时按输入长度和输出长度选费率。每档的两个
 长度区间都包含下限、排除上限。无上限时省略对应的 `max_*_tokens`。
 如果两个区间在二维用量范围中重叠，或任何一组请求找不到费率，整笔估算会报错。
+CLI 会拒绝费率档位和区间对象中的未知字段，避免因上限字段拼错而按无上限计价。
 CLI 为 `estimate-token-windows <费率区间JSON> <请求用量JSON>`，整数用十进制字符串。
 结果沿用 `cost_millionths_minor`，表示百万分之一最小货币单位。
 普通计费和缓存计费共用按输入下界排序的区间树。查询用子树输入上界和输出范围剪枝，
@@ -764,6 +765,7 @@ moon run cmd/main -- budget 5 '$3/user/month' '$35.99 per user per year'
 ```
 
 第二条为合成回归案例。5 席全年 USD 180.00 对 USD 179.95，差 USD 0.05；月均四舍五入后都为 USD 3.00/席，直接用月均乘 12 会丢掉差异。预算按报价金额和付款周期计算，额外税费、促销和未来调价另计。
+缺少预算参数或报价无法核算时，`budget` 返回退出码 2。
 
 
 ### 真实调价 · Slack Business+
@@ -811,8 +813,8 @@ moon run cmd/main -- budget 10 '$15/user/month' '$18/user/month'
   `python3 scripts/generate_data.py`（再跑 `moon fmt && moon test`）。
 - 逐工具断言由 `python3 scripts/generate_tests.py` 从 JSON 生成，
   JSON 一变测试跟着变。
-- CSV 导入是一次性的：`python3 scripts/csv_to_json.py`（源 CSV 在
-  `data/seed-pricing-2026-11-08.csv`，即那 20 条种子数据，已随仓库提交）。
+- 可用 `python3 scripts/csv_to_json.py --output data/pricing-seed.json` 导出历史种子样本。
+  源 CSV 是 `data/seed-pricing-2026-11-08.csv`，共 20 条记录。导出只创建新文件，避免覆盖正式台账。
   注意源 CSV 有个小毛病——ChatGPT、Gemini 两行的千分位价格（JP¥1,400、
   JP¥1,450）没加引号，直接用 csv 模块会切错字段；导入脚本按首尾字段
   定位 + 计费周期查表重组，并对 reachable、计费周期做交叉校验。

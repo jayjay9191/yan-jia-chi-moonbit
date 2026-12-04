@@ -177,7 +177,7 @@ pub fn normalize_price_with_currency(
 ) -> NormalizeResult {
   match precheck(s) {
     Some(r) => r
-    None => normalize_core(s, currency_from_code(code))
+    None => normalize_core(s, currency_from_code(code), allow_unmarked=true)
   }
 }
 
@@ -189,10 +189,7 @@ pub fn normalize_tool_price(t : ToolPricing) -> NormalizeResult {
   if t.paid_price == "" {
     CannotNormalize("未核验到：无价格可归一化")
   } else {
-    match precheck(t.paid_price) {
-      Some(r) => r
-      None => normalize_core(t.paid_price, currency_from_code(t.currency))
-    }
+    normalize_price_with_currency(t.paid_price, t.currency)
   }
 }
 
@@ -269,6 +266,13 @@ pub fn align_reason(r : AlignResult) -> String {
 /// 对齐两个价格字符串：比较价格口径，不证明套餐身份。任一侧无法归一化时直接拒绝
 /// 判定并说明是哪一侧、为什么，绝不猜。
 pub fn align_prices(a : String, b : String) -> AlignResult {
+  for quote in [a, b] {
+    if is_starting_quote(quote) || is_first_term_quote(quote) {
+      return AlignResult::CannotAlign(
+        "报价下限或首期价格不能作为固定订阅报价",
+      )
+    }
+  }
   match (normalize_price(a), normalize_price(b)) {
     (NormalizeResult::Free, NormalizeResult::Free) => AlignResult::Same
     (NormalizeResult::Free, NormalizeResult::Normalized(_)) =>
@@ -330,10 +334,12 @@ fn precheck(s : String) -> NormalizeResult? {
     s.contains("/1M") ||
     has_storage_meter(s) {
     Some(CannotNormalize("按量计费：无固定月费"))
-  } else if !has_digit(s.to_array()) &&
-    (s.contains("免费") || s.contains("Free") || s.contains("free")) {
+  } else if [
+      "免费", "免费使用", "免费版", "免费套餐", "永久免费", "free",
+      "free trial", "free plan", "free tier", "free forever", "forever free", "no charge",
+    ].contains(billing_text(s)) {
     Some(Free)
-  } else if s.contains("免费") {
+  } else if s.contains("免费") && has_digit(s.to_array()) {
     Some(CannotNormalize("免费档与付费价混写：请拆分后归一化"))
   } else {
     None
@@ -366,6 +372,7 @@ fn has_storage_meter(raw : String) -> Bool {
 ///|
 let price_codes : Array[String] = [
   "CAD", "AUD", "TWD", "HKD", "BRL", "CNY", "USD", "EUR", "GBP", "JPY", "INR", "SAR",
+  "NZD", "SGD", "MXN",
 ]
 
 ///|
@@ -385,24 +392,33 @@ fn currency_hints(s : String) -> Array[String] {
       hints.push(code)
     }
   }
-  let mut bare = s
-  for
-    (mark, code) in [
-      ("NT$", "TWD"),
-      ("HK$", "HKD"),
-      ("C$", "CAD"),
-      ("A$", "AUD"),
-      ("R$", "BRL"),
-      ("$", "USD"),
-      ("€", "EUR"),
-      ("£", "GBP"),
-      ("₹", "INR"),
-    ] {
-    if bare.contains(mark) {
-      if !hints.contains(code) {
-        hints.push(code)
-      }
-      bare = bare.replace_all(old=mark, new="")
+  for i, char in chars {
+    if char != '$' {
+      continue
+    }
+    let mut start = i
+    while start > 0 && chars[start - 1].is_ascii_alphabetic() {
+      start -= 1
+    }
+    let code = match String::from_array(chars[start:i]).to_upper() {
+      "" | "US" | "USD" => "USD"
+      "C" | "CA" | "CAD" => "CAD"
+      "A" | "AU" | "AUD" => "AUD"
+      "NT" | "TWD" => "TWD"
+      "HK" | "HKD" => "HKD"
+      "R" | "BRL" => "BRL"
+      "NZ" | "NZD" => "NZD"
+      "S" | "SG" | "SGD" => "SGD"
+      "MX" | "MXN" => "MXN"
+      _ => "unknown dollar currency"
+    }
+    if !hints.contains(code) {
+      hints.push(code)
+    }
+  }
+  for (mark, code) in [("€", "EUR"), ("£", "GBP"), ("₹", "INR")] {
+    if s.contains(mark) && !hints.contains(code) {
+      hints.push(code)
     }
   }
   hints
@@ -454,7 +470,11 @@ fn currency_from_code(code : String) -> Currency {
 /// 两者都没有 → 拒绝（不默认按月）。
 /// "$8/月按年"含 "/月" 也含 "按年"：金额已是月费率，月均价即 $8，
 /// billed_annually 记 true（按年付的月费率）。
-fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
+fn normalize_core(
+  s : String,
+  cur : Currency,
+  allow_unmarked~ : Bool = false,
+) -> NormalizeResult {
   if has_minimum_seat_purchase(s) {
     return CannotNormalize(
       "报价有最低购席要求，当前模型无法核算此类合同",
@@ -465,23 +485,26 @@ fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
       "不支持该付款周期：仅支持月付和年付订阅",
     )
   }
-  let cents = parse_amount_cents(s.to_array())
+  let cents = parse_amount_cents(s.to_array(), allow_unmarked~)
   if cents < 0 {
     return CannotNormalize(
       "无金额数字或无法确认单一有效金额：请仅保留该档的明确价格",
     )
   }
-  if cents == 0 {
-    return Free
-  }
   let terms = billing_text(s)
+  if has_negated_cadence(terms) {
+    return CannotNormalize(
+      "付款周期不明确：报价否定了所列扣款周期",
+    )
+  }
   let monthly = is_monthly_period(terms)
   let annual_term = has_annual_term(terms)
   let monthly_payment = has_monthly_payment(terms)
   let annual_payment = has_annual_payment(terms)
   let annual_hint = annual_term || annual_payment || is_yearly_period(terms)
   let yearly_rate = has_yearly_rate(terms)
-  if monthly && (yearly_rate || (monthly_payment && annual_payment)) {
+  if (monthly && (yearly_rate || (monthly_payment && annual_payment))) ||
+    has_joined_payment_cycles(terms) {
     return CannotNormalize(
       "计费周期冲突：请区分金额对应周期和实际付款周期",
     )
@@ -491,6 +514,23 @@ fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
     return CannotNormalize(
       "付款周期不明确：有年度合约或费率提示，请注明按月扣款或全年预付",
     )
+  }
+  let headcount_unit = has_period_unit(terms, [
+      "seat", "seats", "user", "users", "member", "members", "person", "people",
+    ]) ||
+    terms.contains("/席") ||
+    terms.contains("/用户") ||
+    terms.contains("/人")
+  let account_unit = has_period_unit(terms, ["account", "accounts"]) ||
+    terms.contains("/账户") ||
+    terms.contains("每账户")
+  if headcount_unit && account_unit {
+    return CannotNormalize(
+      "计费单位冲突：请区分整包和按人头计费",
+    )
+  }
+  if cents == 0 {
+    return Free
   }
   let yearly = annual_hint && !monthly_payment
   let mut monthly_cents = 0
@@ -503,15 +543,16 @@ fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
       "未注明计费周期：无法判断是按月还是按年",
     )
   }
-  let per_seat = s.contains("席") ||
-    s.contains("用户") ||
-    s.contains("seat") ||
-    s.contains("Seat") ||
-    s.contains("/人") ||
-    s.contains("per user") ||
-    s.contains("/user") ||
-    s.contains("per member") ||
-    s.contains("/member")
+  let per_seat = headcount_unit ||
+    (
+      !account_unit &&
+      (
+        s.contains("席") ||
+        s.contains("用户") ||
+        s.contains("seat") ||
+        s.contains("Seat")
+      )
+    )
   Normalized(NormalizedPrice::{
     currency: cur,
     monthly_cents,
@@ -575,10 +616,14 @@ fn has_unsupported_billing_word(text : String) -> Bool {
     let word = String::from_array(chars[start:i])
     if word == "quarterly" ||
       word == "semiannual" ||
+      word == "semiannually" ||
       word == "bimonthly" ||
       word == "semimonthly" ||
       word == "biweekly" ||
-      (previous == "semi" && word == "annual") ||
+      ["installment", "installments", "instalment", "instalments"].contains(
+        word,
+      ) ||
+      (previous == "semi" && (word == "annual" || word == "annually")) ||
       ((previous == "semi" || previous == "bi") && word == "monthly") ||
       (previous == "bi" && word == "weekly") {
       return true
@@ -586,6 +631,75 @@ fn has_unsupported_billing_word(text : String) -> Bool {
     previous = word
   }
   false
+}
+
+///|
+let payment_verbs : Array[String] = [
+  "billed", "charged", "paid", "invoiced", "payable",
+]
+
+///|
+let monthly_payment_phrases : Array[String] = [
+  "monthly", "every month", "once a month", "every one month", "once every month",
+]
+
+///|
+let annual_payment_phrases : Array[String] = [
+  "annually", "yearly", "every year", "once a year", "every one year", "every twelve months",
+  "once every twelve months",
+]
+
+///|
+fn payment_clauses(text : String, prefix~ : String = "") -> Iter[StringView] {
+  let padded = " " + text
+  payment_verbs
+  .iter()
+  .flat_map(verb => padded.split(" " + prefix + verb + " ").drop(1))
+}
+
+///|
+fn begins_payment_clause(clause : StringView, periods : Array[String]) -> Bool {
+  periods
+  .iter()
+  .any(period => {
+    match clause.strip_prefix(period) {
+      Some(rest) =>
+        !rest.iter().next().map(c => c.is_ascii_alphabetic()).unwrap_or(false)
+      None => false
+    }
+  })
+}
+
+///|
+fn positive_payment_clause(clause : StringView) -> StringView {
+  match clause.strip_prefix("in advance ") {
+    Some(rest) => rest
+    None => clause.strip_prefix("upfront ").unwrap_or(clause)
+  }
+}
+
+///|
+fn has_negated_cadence(text : String) -> Bool {
+  payment_clauses(text, prefix="not ").any(clause => {
+    begins_payment_clause(clause, monthly_payment_phrases) ||
+    begins_payment_clause(clause, annual_payment_phrases)
+  })
+}
+
+///|
+fn has_joined_payment_cycles(text : String) -> Bool {
+  payment_clauses(text).any(raw => {
+    let clause = positive_payment_clause(raw)
+    guard clause.split_once(" and ") is Some((a, b)) else { return false }
+    (
+      begins_payment_clause(a, monthly_payment_phrases) &&
+      begins_payment_clause(b, annual_payment_phrases)
+    ) ||
+    (
+      begins_payment_clause(a, annual_payment_phrases) &&
+      begins_payment_clause(b, monthly_payment_phrases)
+    )
+  })
 }
 
 ///|
@@ -597,15 +711,18 @@ fn has_unsupported_billing(s : String) -> Bool {
     ]) {
     return true
   }
-  if ["billed ", "charged ", "paid "]
-    .iter()
-    .any(verb => {
-      [
+  if payment_clauses(text).any(raw => {
+      let clause = positive_payment_clause(raw)
+      begins_payment_clause(clause, [
         "every hour", "every day", "every week", "every other week", "every two weeks",
-        "twice a year", "every half year",
-      ]
-      .iter()
-      .any(interval => text.contains(verb + interval))
+        "twice a year", "twice a month", "twice monthly", "twice yearly", "every half year",
+        "weekly", "daily", "hourly",
+      ]) ||
+      (
+        (clause.has_prefix("every ") || clause.has_prefix("once every ")) &&
+        !begins_payment_clause(clause, monthly_payment_phrases) &&
+        !begins_payment_clause(clause, annual_payment_phrases)
+      )
     }) {
     return true
   }
@@ -650,9 +767,12 @@ fn has_monthly_payment(s : String) -> Bool {
   s.contains("月付") ||
   s.contains("每月扣款") ||
   s.contains("每月支付") ||
-  s.contains("billed monthly") ||
-  s.contains("paid monthly") ||
-  s.contains("charged monthly") ||
+  payment_clauses(s).any(clause => {
+    begins_payment_clause(
+      positive_payment_clause(clause),
+      monthly_payment_phrases,
+    )
+  }) ||
   s.contains("monthly billing")
 }
 
@@ -716,12 +836,16 @@ fn has_annual_term(text : String) -> Bool {
 ///|
 fn has_annual_payment(text : String) -> Bool {
   text.trim_end(chars=" )）.。").has_suffix("按年") ||
+  payment_clauses(text).any(clause => {
+    begins_payment_clause(
+      positive_payment_clause(clause),
+      annual_payment_phrases,
+    )
+  }) ||
   [
     "按年计费", "按年扣款", "按年付款", "按年支付", "年付", "年缴",
-    "全年预付", "billed annually", "billed yearly", "paid annually", "paid yearly",
-    "charged annually", "charged yearly", "annual billing", "yearly billing", "annual prepaid",
-    "annual, prepaid", "annual paid upfront", "annual, paid upfront", "annual payment",
-    "yearly payment",
+    "全年预付", "annual billing", "yearly billing", "annual prepaid", "annual, prepaid",
+    "annual paid upfront", "annual, paid upfront", "annual payment", "yearly payment",
   ]
   .iter()
   .any(hint => text.contains(hint)) ||
@@ -755,7 +879,10 @@ fn has_digit(chars : Array[Char]) -> Bool {
 ///|
 /// 仅接受一个数字片段；额外数字可能是另一档价格、试用期或优惠。
 // ponytail: 有多个数字的文本请先提取单档原价，避免猜测哪个数字是金额。
-fn parse_amount_cents(chars : Array[Char]) -> Int32 {
+fn parse_amount_cents(
+  chars : Array[Char],
+  allow_unmarked~ : Bool = false,
+) -> Int32 {
   let n = chars.length()
   let mut i = 0
   while i < n && !chars[i].is_ascii_digit() {
@@ -766,32 +893,26 @@ fn parse_amount_cents(chars : Array[Char]) -> Int32 {
   }
   // The sign may be before a symbol, before a currency code or next to the amount.
   let mut prefix = i
+  let mut currency_prefix = false
   while prefix > 0 {
     prefix -= 1
     match chars[prefix] {
-      '-' | '−' => return -1
-      ' ' | '\t' | '€' | '£' | '¥' | '₹' => continue
-      '$' => {
-        if prefix >= 2 {
-          let marker = String::from_array(chars[prefix - 2:prefix])
-          if marker == "NT" || marker == "HK" {
-            prefix -= 2
-            continue
-          }
-        }
-        if prefix >= 1 {
-          match chars[prefix - 1] {
-            'C' | 'A' | 'R' => prefix -= 1
-            _ => ()
-          }
+      '-' | '−' | '－' => return -1
+      '$' | '€' | '£' | '¥' | '₹' => {
+        currency_prefix = true
+        while prefix > 0 && chars[prefix - 1].is_ascii_alphabetic() {
+          prefix -= 1
         }
       }
+      c if c.is_whitespace() => continue
       _ =>
         if prefix >= 2 &&
           (prefix == 2 || !chars[prefix - 3].is_ascii_alphabetic()) &&
           price_codes.contains(String::from_array(chars[prefix - 2:prefix + 1])) {
+          currency_prefix = true
           prefix -= 2
         } else {
+          prefix += 1
           break
         }
     }
@@ -839,8 +960,35 @@ fn parse_amount_cents(chars : Array[Char]) -> Int32 {
       }
     }
   }
+  let amount_end = i
+  while i < n && chars[i].is_whitespace() {
+    i += 1
+  }
+  let mut word_end = i
+  while word_end < n && chars[word_end].is_ascii_alphabetic() {
+    word_end += 1
+  }
+  let suffix = String::from_array(chars[i:word_end])
+  let currency_suffix = price_codes.contains(suffix) ||
+    (i < n && ['$', '€', '£', '¥', '₹'].contains(chars[i]))
+  if !currency_prefix && !currency_suffix && !(allow_unmarked && prefix == 0) {
+    return -1
+  }
   if i < n &&
-    (chars[i] == 'k' || chars[i] == 'K' || chars[i] == 'm' || chars[i] == 'M') {
+    ['%', '％', '‰', '¢', '+', '千', '万', '萬', '亿', '億'].contains(
+      chars[i],
+    ) {
+    return -1
+  }
+  let unit = suffix.to_lower()
+  if ["k", "m", "b", "bn", "t", "thousand", "million", "billion", "trillion"].contains(
+      unit,
+    ) ||
+    (
+      i == amount_end &&
+      !currency_suffix &&
+      (unit.has_prefix("k") || unit.has_prefix("m"))
+    ) {
     return -1
   }
   while i < n {
@@ -905,12 +1053,12 @@ pub fn compare_repricing(
 
 ///|
 fn is_starting_quote(quote : String) -> Bool {
-  let text = quote.trim().to_owned().to_lower()
+  let text = billing_text(quote)
   text.has_suffix("起") ||
   text.has_suffix("+") ||
   [
     "起价", "起步", "起（", "起(", "起/月", "起/年", "starting at", "starts at",
-    "from ", " and up", "at least", "+/",
+    "from ", " and up", "at least", "+/", "+ per ", "≥", ">=",
   ]
   .iter()
   .any(flag => text.contains(flag))
@@ -919,12 +1067,12 @@ fn is_starting_quote(quote : String) -> Bool {
 ///|
 let first_term_markers : Array[String] = [
   "首月", "首年", "首期", "试用", "first month", "first year", "introductory",
-  "trial",
+  "trial", "for the first ", "for first ", "during the first ",
 ]
 
 ///|
 fn is_first_term_quote(quote : String) -> Bool {
-  let text = quote.to_lower()
+  let text = billing_text(quote)
   first_term_markers.iter().any(marker => text.contains(marker))
 }
 

@@ -75,6 +75,8 @@ pub fn format_monthly_of(String) -> String
 
 pub fn history_entries_count(Array[ToolPricing]) -> Int32
 
+pub fn is_quote_archived(ToolPricing, Int32) -> Bool
+
 pub fn is_stale(String, Int32) -> Bool
 
 pub fn is_valid_change(String) -> Bool
