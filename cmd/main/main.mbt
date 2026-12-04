@@ -627,6 +627,10 @@ fn cmd_seat_plan(args : Array[String]) -> Unit {
       println(Json(@lib.plan_seat_costs(args[3], args[1], seats)).stringify())
     }
   } catch {
+    @lib.InvalidAnalysis(reason) => {
+      eprintln("席位预算模拟失败：" + reason)
+      @env.exit(2)
+    }
     err => {
       eprintln("席位预算模拟失败：" + err.to_string())
       @env.exit(2)

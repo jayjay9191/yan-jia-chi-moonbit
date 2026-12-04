@@ -455,6 +455,11 @@ fn currency_from_code(code : String) -> Currency {
 /// "$8/月按年"含 "/月" 也含 "按年"：金额已是月费率，月均价即 $8，
 /// billed_annually 记 true（按年付的月费率）。
 fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
+  if has_minimum_seat_purchase(s) {
+    return CannotNormalize(
+      "报价有最低购席要求，当前模型无法核算此类合同",
+    )
+  }
   if has_unsupported_billing(s) {
     return CannotNormalize(
       "不支持该付款周期：仅支持月付和年付订阅",
@@ -517,6 +522,39 @@ fn normalize_core(s : String, cur : Currency) -> NormalizeResult {
 }
 
 ///|
+fn has_minimum_seat_purchase(raw : String) -> Bool {
+  let text = billing_text(raw)
+  if [
+      "seat minimum", "seats minimum", "user minimum", "users minimum", "席起购",
+      "人起购", "起购席位", "最低购席",
+    ]
+    .iter()
+    .any(marker => text.contains(marker)) {
+    return true
+  }
+  for
+    marker in [
+      "minimum ", "buy at least ", "purchase at least ", "最少", "至少购买",
+      "最低",
+    ] {
+    for tail in text.split(marker).drop(1) {
+      let clause = String::from_array(
+        tail
+        .iter()
+        .take_while(ch => !",.;)），。；".contains_char(ch))
+        .to_array(),
+      )
+      if [" seat", " user", " member", " license", "席", "用户", "人"]
+        .iter()
+        .any(unit => clause.contains(unit)) {
+        return true
+      }
+    }
+  }
+  false
+}
+
+///|
 fn has_unsupported_billing_word(text : String) -> Bool {
   let chars = text.to_array()
   let mut i = 0
@@ -564,6 +602,7 @@ fn has_unsupported_billing(s : String) -> Bool {
     .any(verb => {
       [
         "every hour", "every day", "every week", "every other week", "every two weeks",
+        "twice a year", "every half year",
       ]
       .iter()
       .any(interval => text.contains(verb + interval))
@@ -685,7 +724,13 @@ fn has_annual_payment(text : String) -> Bool {
     "yearly payment",
   ]
   .iter()
-  .any(hint => text.contains(hint))
+  .any(hint => text.contains(hint)) ||
+  [
+    "paid one year upfront", "one year paid upfront", "paid upfront for one year",
+    "prepaid for one year", "one year prepaid",
+  ]
+  .iter()
+  .any(hint => text.contains(hint) && !text.contains("not " + hint))
 }
 
 ///|

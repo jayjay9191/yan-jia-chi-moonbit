@@ -371,3 +371,67 @@ test "seat risk omits every weighted result when the regret allowance is infeasi
   assert_true(result.tail_plan is None)
   assert_true(result.stress_tail_plan is None)
 }
+
+///|
+test "cash comparison collects the full year for explicit upfront payment" {
+  let monthly = "USD 20/month"
+  for
+    quote in [
+      "USD 10/month paid one year upfront", "USD 10/month prepaid for one year",
+      "USD 10/month (one year paid upfront)",
+    ] {
+    let result = compare_budget(quote, monthly, 1).unwrap()
+    assert_eq((result.first_charge_a, result.year_a), (12000L, 12000L))
+  }
+  let monthly_quote = "USD 10/month, not paid one year upfront"
+  let result = compare_budget(monthly_quote, monthly, 1).unwrap()
+  assert_eq((result.first_charge_a, result.year_a), (1000L, 12000L))
+  assert_true(
+    compare_budget(
+      "USD 10/month paid one year upfront, billed monthly", monthly, 1,
+    )
+    is Err(_),
+  )
+  for
+    quote in [
+      "USD 10/month charged twice a year", "USD 10/month paid every half year",
+    ] {
+    assert_true(compare_budget(quote, monthly, 1) is Err(_))
+  }
+}
+
+///|
+test "seat budgets reject a minimum purchase the model cannot price" {
+  let demand = Array::make(12, 1)
+  let monthly = "USD 10/seat/month (minimum five seats)"
+  let annual = "USD 96/seat/year (minimum five seats)"
+  let quotes = "Pro " + monthly + "; Pro " + annual
+  assert_true(
+    seat_problem(() => ignore(plan_seat_costs(quotes, "Pro", demand))).contains(
+      "最低购席",
+    ),
+  )
+  assert_true(
+    seat_problem(() => ignore(plan_seat_risk(quotes, "Pro", [demand, demand]))).contains(
+      "最低购席",
+    ),
+  )
+  assert_true(
+    budget_message(monthly, "USD 20/seat/month").contains("最低购席"),
+  )
+  assert_true(
+    budget_message("USD 10/seat/month (minimum 5 seats)", "USD 20/seat/month").contains(
+      "最低购席",
+    ),
+  )
+  let prefixed_quote = "Pro (minimum five seats) USD 10/seat/month; Pro USD 96/seat/year"
+  assert_true(
+    seat_problem(() => ignore(plan_seat_costs(prefixed_quote, "Pro", demand))).contains(
+      "最低购席",
+    ),
+  )
+  assert_true(
+    normalize_kind(normalize_price("USD 10/month includes at least five seats")) ==
+    "normalized",
+  )
+}

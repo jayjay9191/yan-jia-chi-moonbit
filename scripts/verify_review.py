@@ -92,7 +92,16 @@ def verify_annual_contract_cashflow():
     demand = ",".join(["2"] * 6 + ["8"] * 6)
     assert run("seat-plan", "Pro", demand, seat_quote, success=False) == ""
     assert run("seat-risk", "Pro", demand, demand, seat_quote, success=False) == ""
-    print("PASS Adobe annual commitment first debit, 12-month cash cost and seat-planning boundaries")
+    explicit_upfront = run("budget", "1", "USD 10/month paid one year upfront", "USD 20/month")
+    assert "报价 A 首次扣款 120.00，12 个月 120.00" in explicit_upfront
+    minimum_seats = "Pro USD 10/seat/month (minimum five seats); Pro USD 96/seat/year (minimum five seats)"
+    demand = ",".join(["1"] * 12)
+    refusal = subprocess.run(
+        ["moon", "run", "cmd/main", "--", "seat-plan", "Pro", demand, minimum_seats],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=90,
+    )
+    assert refusal.returncode == 2 and not refusal.stdout and "最低购席" in refusal.stderr, refusal
+    print("PASS Adobe annual commitment, annual upfront debit and minimum seat boundaries")
 
 
 def verify_real_storage_pricing():

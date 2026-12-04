@@ -239,6 +239,12 @@ pub fn plan_classes(raw : String) -> PlanClassReport {
       )
       continue
     }
+    if has_minimum_seat_purchase(plan) {
+      issues.push(
+        "报价有最低购席要求，当前模型无法核算此类合同：\{fragment}",
+      )
+      continue
+    }
     if has_storage_meter(plan) {
       issues.push("按量计费：无固定月费：\{fragment}")
       continue
