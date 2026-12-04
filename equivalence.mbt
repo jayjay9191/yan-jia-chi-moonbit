@@ -189,6 +189,27 @@ fn compact_billing_order(fragments : Array[String]) -> Bool? {
 }
 
 ///|
+fn plan_and_seat_unit(prefix : String) -> (String, String) {
+  let lower = prefix.to_lower()
+  for
+    unit in [
+      " per seat", " per seats", " per user", " per users", " per member", " per members",
+      " per person", " per license", " per licenses",
+    ] {
+    if lower.has_suffix(unit) {
+      return (
+        prefix
+        .clamped_view(end=prefix.length() - unit.length())
+        .trim()
+        .to_owned(),
+        " per seat",
+      )
+    }
+  }
+  (prefix, "")
+}
+
+///|
 pub fn plan_classes(raw : String) -> PlanClassReport {
   let offers : Array[PlanOffer] = []
   let issues = []
@@ -225,7 +246,8 @@ pub fn plan_classes(raw : String) -> PlanClassReport {
       issues.push("缺少命名套餐或可解析报价：" + fragment)
       continue
     }
-    let plan = fragment.clamped_view(end=offset).trim().to_owned()
+    let raw_plan = fragment.clamped_view(end=offset).trim().to_owned()
+    let (plan, qualification) = plan_and_seat_unit(raw_plan)
     if plan == "" {
       issues.push("报价缺少套餐身份：" + fragment)
       continue
@@ -246,11 +268,12 @@ pub fn plan_classes(raw : String) -> PlanClassReport {
       )
       continue
     }
-    if has_storage_meter(plan) {
+    if has_storage_meter(plan) || has_usage_meter(billing_text(plan)) {
       issues.push("按量计费：无固定月费：\{fragment}")
       continue
     }
-    if has_annual_term(billing_text(plan)) {
+    if has_annual_term(billing_text(plan)) ||
+      has_multi_year_term(billing_text(plan)) {
       issues.push("付款周期须与金额一并注明：\{fragment}")
       continue
     }
@@ -283,10 +306,11 @@ pub fn plan_classes(raw : String) -> PlanClassReport {
       issues.push("多档混写须逐档核对：" + fragment)
       continue
     }
-    for quote in quotes {
-      if is_starting_quote(quote) {
+    for unqualified in quotes {
+      let quote = unqualified + qualification
+      if is_starting_quote(unqualified) {
         issues.push("报价下限，须核对固定金额：\{fragment}")
-      } else if is_first_term_quote(quote) {
+      } else if is_first_term_quote(unqualified) {
         issues.push("首期报价，须核对固定续费金额：\{fragment}")
       } else if normalize_kind(normalize_price(quote)) == "normalized" {
         offers.push({ plan, quote, source: fragment, })

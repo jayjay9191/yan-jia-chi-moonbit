@@ -9,6 +9,12 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 TIE_QUOTE = "Pro $10/用户/月；Pro $60/用户/年"
+UNSUPPORTED_FIXED_QUOTES = (
+    "USD 11/month 无需按半年扣款",
+    "标准价 USD 11/month，按半年扣款另有折扣（折后价待询）",
+    "USD 10/month plus mandatory usage charges",
+    "USD 10/API call/month",
+)
 
 
 def run(*args, success=True):
@@ -23,6 +29,36 @@ def verify_budget_failure_status():
     assert "席位数" in run("budget", "0", "USD 10/month", "USD 20/month", success=False)
     assert "无法比较预算" in run(
         "budget", "1", "Tier 2 billed monthly in USD", "USD 20/month", success=False)
+
+
+def verify_budget_requires_known_fixed_terms(quote):
+    output = run("budget", "1", quote, "USD 25/month", success=False)
+    assert "无法比较预算" in output and "首次扣款" not in output, output
+
+
+def verify_annual_budget_with_monthly_reports():
+    output = run("budget", "1", "USD 120/year including monthly reports", "USD 25/month")
+    assert "报价 A 首次扣款 120.00，12 个月 120.00" in output, output
+
+
+def verify_monthly_seat_topups_require_flexible_commitment():
+    quote = ("Pro USD 10/seat/month with a two-year commitment; "
+             "Pro USD 96/seat/year")
+    assert run("seat-plan", "Pro", "0,0,0,0,0,0,0,0,0,0,0,1", quote,
+               success=False) == ""
+
+
+def verify_quote_prefix_preserves_plan_and_unit():
+    result = json.loads(run("compare-quotes", "Pro per user USD 10/month",
+                            "Pro per user USD 20/month"))
+    assert result["before_issues"] == result["after_issues"] == [], result
+    change, = result["changes"]
+    assert (change["plan"], change["kind"], change["before_per_seat"],
+            change["after_per_seat"], change["year_delta"]) == (
+        "Pro", "amount-changed", True, True, "12000"), change
+    lower_bound = json.loads(run("compare-quotes", "Pro per user USD 10/month 起",
+                                 "Pro per user USD 20/month"))
+    assert lower_bound["before_issues"] and lower_bound["changes"] == [], lower_bound
 
 
 def verify_semiannual_debit():
@@ -175,6 +211,11 @@ def verify_real_storage_pricing():
 
 def main():
     verify_budget_failure_status()
+    for quote in UNSUPPORTED_FIXED_QUOTES:
+        verify_budget_requires_known_fixed_terms(quote)
+    verify_annual_budget_with_monthly_reports()
+    verify_monthly_seat_topups_require_flexible_commitment()
+    verify_quote_prefix_preserves_plan_and_unit()
     verify_semiannual_debit()
     verify_same_plan_contract_options()
     verify_real_quote_chain()

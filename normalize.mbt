@@ -315,6 +315,7 @@ pub fn align_prices(a : String, b : String) -> AlignResult {
 /// 顺序有讲究：多档/定制/按量先于免费——"免费版 + Pro $20/月"这种
 /// 混写不能按免费算，也不能只取其中一个数，必须拒绝并让人拆分。
 fn precheck(s : String) -> NormalizeResult? {
+  let terms = billing_text(s)
   if s == "" {
     Some(CannotNormalize("空价格：无价格可归一化"))
   } else if s.contains("；") ||
@@ -329,12 +330,18 @@ fn precheck(s : String) -> NormalizeResult? {
     s.contains("联系销售") ||
     s.contains("询价") {
     Some(CannotNormalize("定制定价：无固定金额"))
+  } else if s.contains("价待询") ||
+    s.contains("价格待询") ||
+    s.contains("价未公布") ||
+    s.contains("金额待询") {
+    Some(CannotNormalize("价格待确认：无固定金额"))
   } else if s.contains("按量") ||
     s.contains("tokens") ||
     s.contains("token") ||
     s.contains("/次") ||
     s.contains("/1M") ||
-    has_storage_meter(s) {
+    has_storage_meter(s) ||
+    has_usage_meter(terms) {
     Some(CannotNormalize("按量计费：无固定月费"))
   } else if [
       "免费", "免费使用", "免费版", "免费套餐", "永久免费", "free",
@@ -369,6 +376,19 @@ fn has_storage_meter(raw : String) -> Bool {
     }
   }
   false
+}
+
+///|
+fn has_usage_meter(text : String) -> Bool {
+  has_period_unit(text, [
+    "call", "calls", "request", "requests", "operation", "operations", "transaction",
+    "transactions",
+  ]) ||
+  [
+    "/api call", "/api request", " per api call", " per api request", "plus usage charges",
+    "plus mandatory usage charges", "mandatory overages", "additional usage charges",
+    "另计用量费", "另收用量费",
+  ].any(marker => text.contains(marker))
 }
 
 ///|
@@ -509,6 +529,11 @@ fn normalize_core(
     )
   }
   let terms = billing_text(s)
+  if has_multi_year_term(terms) {
+    return CannotNormalize(
+      "报价明确为多年合约，当前模型无法按一年或灵活月付核算",
+    )
+  }
   let semiannual = has_semiannual_payment(terms)
   let amount_text = without_semiannual_markers(s)
   if has_unsupported_billing(amount_text) {
@@ -528,6 +553,8 @@ fn normalize_core(
       [
         "不按半年", "不支持半年", "不支持按半年", "并非半年",
         "并非按半年", "不是半年", "不是按半年", "不每半年", "不每六个月",
+        "无需按半年", "无须按半年", "无需每半年", "无须每半年",
+        "不必按半年", "无需每六个月", "未采用每半年",
       ].any(flag => terms.contains(flag))
     ) {
     return CannotNormalize(
@@ -848,7 +875,13 @@ fn is_monthly_period(s : String) -> Bool {
   s.contains("每月") ||
   has_monthly_payment(s) ||
   has_period_unit(s, ["mo", "mos", "month", "months"]) ||
-  s.contains("monthly")
+  (
+    !has_yearly_rate(s) &&
+    (
+      s.has_prefix("monthly ") ||
+      s.trim_end(chars=" )）.。").has_suffix(" monthly")
+    )
+  )
 }
 
 ///|
@@ -885,6 +918,34 @@ fn is_yearly_period(s : String) -> Bool {
   s.contains("年缴") ||
   s.contains("yearly") ||
   s.contains("annual")
+}
+
+///|
+fn has_multi_year_term(text : String) -> Bool {
+  if [
+      "两年合约", "两年合同", "两年承诺", "三年合约", "三年合同",
+      "三年承诺", "多年合约", "多年合同", "多年承诺", "24个月承诺",
+      "36个月承诺",
+    ].any(marker => text.contains(marker)) {
+    return true
+  }
+  let words = text.replace_all(old="-", new=" ").split(" ").to_array()
+  for i in 0..<(words.length() - 2) {
+    if ["year", "years"].contains(words[i + 1].to_owned()) &&
+      ["commitment", "contract", "term", "subscription"].contains(
+        words[i + 2].trim_end(chars="),.;").to_owned(),
+      ) {
+      let length = words[i].to_owned()
+      if [
+          "two", "three", "four", "five", "multi", "six", "seven", "eight", "nine",
+          "ten",
+        ].contains(length) ||
+        (has_digit(length.to_array()) && length != "1" && length != "01") {
+        return true
+      }
+    }
+  }
+  false
 }
 
 ///|
