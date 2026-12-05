@@ -109,6 +109,8 @@ pub fn normalized_currency_code(NormalizeResult) -> String
 
 pub fn normalized_monthly_cents(NormalizeResult) -> Int32
 
+pub fn normalized_payment_months(NormalizeResult) -> Int32?
+
 pub fn normalized_per_seat(NormalizeResult) -> Bool
 
 pub fn partial_count(Array[ToolPricing]) -> Int32

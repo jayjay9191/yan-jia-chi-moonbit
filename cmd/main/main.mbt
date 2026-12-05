@@ -681,12 +681,13 @@ fn cmd_budget(args : Array[String]) -> Unit {
 fn print_repricing(old : String, new : String, seats : Int32) -> Unit {
   match @lib.compare_repricing(old, new, seats) {
     Ok(b) => {
-      let cycle = if @lib.normalized_billed_annually(@lib.normalize_price(old)) {
-        "年付"
-      } else {
-        "月付"
+      let normalized = @lib.normalize_price(old)
+      let cycle = match @lib.normalized_payment_months(normalized) {
+        Some(12) => "年付"
+        Some(6) => "半年付"
+        _ => "月付"
       }
-      let unit = if @lib.normalized_per_seat(@lib.normalize_price(old)) {
+      let unit = if @lib.normalized_per_seat(normalized) {
         "按席"
       } else {
         "整包"

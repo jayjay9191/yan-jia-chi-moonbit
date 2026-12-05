@@ -676,9 +676,11 @@ test "align free cases" {
 }
 
 ///|
-test "align rounds to same cents" {
-  // AllTrails+ $35.99/年：(3599+6)/12=300 分，与 $3/月同价
-  assert_eq(align_kind_of("$35.99/年", "$3/月"), "same")
+test "rounded monthly display never hides an exact annual price difference" {
+  assert_eq(align_kind_of("$35.99/年", "$3/月"), "different")
+  assert_eq(align_kind_of("$120/年", "$120.01/年"), "different")
+  assert_eq(align_kind_of("$36/年", "$3/月"), "same")
+  assert_eq(norm_cents("$35.99/年"), 300)
 }
 
 ///|

@@ -5,11 +5,13 @@ Python 用于生成台账和独立复算。来源、采集时点和计费口径�
 
 - **322 项手写测试**，另有 1,031 项逐工具生成断言。Native、JavaScript、Wasm GC 各通过 1,353 项。
 - **1,031 条定价记录**，其中完整核验 521 条，部分核验 226 条，未核验到 284 条。价格复核保留官方来源、时间和历史报价。
-- [一分钟预算复跑](#第一次复跑--预算减半要改方案吗) · [官方报价对照](docs/verification-process.md#r6-扩展复核2026-11-30) · [Mooncakes 0.3.6](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
+- [一分钟预算复跑](#第一次复跑--预算减半要改方案吗) · [官方报价对照](docs/verification-process.md#r6-扩展复核2026-11-30) · [已发布的 Mooncakes 0.4.0](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit%400.4.0) · [GitHub CI](https://github.com/jayjay9191/yan-jia-chi-moonbit/actions/workflows/ci.yml)
 
 [安装](#安装与最小示例) · [验收复跑](#十一月验收复跑) · [当前统计](#当前统计) · [核验流程](docs/verification-process.md)
 
 **[数据校验子包 0.1.0](ecosystem/pricing-validation/README.md)**。运行独立示例可看到完整核验占比、台账问题和达到目标还差多少条。
+
+本仓库的十二月修复随 0.4.1 候选版复跑。验证半年扣款和最低承诺的命令请在当前源码运行。
 
 ## 第一次复跑 · 预算减半要改方案吗
 
@@ -43,7 +45,7 @@ moon run cmd/main -- budget 1 'USD 10/month' 'USD 96/year'
 [Mooncakes 模块页](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)
 
 ```sh
-moon add jayjay9191/yan-jia-chi-moonbit@0.3.6
+moon add jayjay9191/yan-jia-chi-moonbit@0.4.0
 ```
 
 ## 十一月验收复跑
@@ -679,7 +681,7 @@ Standard $30 vs $24、Pro $60 vs $48、Mega $120 vs $96，均为 20%。
 
 ### 口径对齐（第二类语义处理，`align` 子命令）
 
-同一档价格可写成年总价或按年计费的月费率。两侧都能归一化，且币种、月均整数分、按人头计费口径与年约月扣义务一致时，返回“价格口径一致”。套餐身份由来源页上的品牌、档位和计费周期确认。币种不明或文本含多个数字时，工具会说明拒绝原因。
+同一档价格可写成年总价或按年计费的月费率。两侧都能归一化，且币种、原始报价计算出的全年金额、按人头计费口径与年约月扣义务一致时，返回“价格口径一致”。套餐身份由来源页上的品牌、档位和计费周期确认。币种不明或文本含多个数字时，工具会说明拒绝原因。
 
 对齐实例（`align` 子命令 2026-11-18 当场跑出；每处价格写法均出自 `data/pricing.json` 的真实记录原文或其档位写法）：
 
@@ -710,7 +712,7 @@ AI 辅助产生边界用例和整理报价差异。本版使用 Codex 辅助实�
 | --- | --- | --- | --- |
 | 采集 | 打开官网逐页读价、挑工具、记页面可达性。 | 一次性 CSV 导入与批次 JSON 合并，分配唯一记录键与核验会话。 | 不参与：CLI 不联网、不打开官网。 |
 | 清洗 | 按流程标空白/部分核验、判歧义（如 Tana 价疑似年付先留白、Bettermode 二手转述降级）。 | 合并时用 Python 镜像 14 项规则预检，有问题不写盘。 | 14 项校验规则 `verify` 当场卡住假数据（如涨价/降价须新旧价俱全且不同）。 |
-| 归一化 | 核验时按官网实测写死每条记录的 currency 字段。 | 只把 JSON 原样搬进 `pricing_data.mbt`，不算价格。 | `normalize.mbt` 折算月均价（分取整）与年付节省率，算不了的明确拒绝；口径对齐比较两种写法的币种、月均分和计费单位。 |
+| 归一化 | 核验时按官网实测写死每条记录的 currency 字段。 | 只把 JSON 原样搬进 `pricing_data.mbt`，不算价格。 | `normalize.mbt` 折算月均价（分取整）与年付节省率，算不了的明确拒绝；口径对齐比较币种、原始报价算出的全年金额与计费单位。 |
 | 判定 | 定口径、判升级/降级（如 DeepInfra 复核确认后升已核验）。 | 不判状态、不下结论。 | 三档状态判定、30 天过期判定、5 步证据链输出。 |
 | 复核 | 重开官网逐条比对，变动记进 history（只允许 6 种）。 | `merge_batches.py` 的 apply_recheck* 幂等应用复核结论，按会话去重。 | `stale` 标出超期记录，`report` 汇总轨迹与分母。 |
 
@@ -829,7 +831,7 @@ moon run cmd/main -- budget 10 '$15/user/month' '$18/user/month'
 
 ## 范围与未完成事项（诚实写清）
 
-- 公开仓库已启用 CI，软件包版本为 [Mooncakes 0.3.6](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit)。
+- 公开仓库已启用 CI，软件包版本为 [已发布的 Mooncakes 0.4.0](https://mooncakes.io/docs/jayjay9191/yan-jia-chi-moonbit%400.4.0)。
 - **MoonBit 报名表已提交，初审驳回待重交**：2026-11-16 提交的两份报名表，
   本项目 2026-11-18 收到初审驳回：价格资料整理有参考价值，但申报范围内的
   MoonBit 工作被认为主要是静态查询、统计、基础字段校验和过期提醒，缺核心语义

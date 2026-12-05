@@ -41,6 +41,17 @@ fn quoted_seat_rates(
     }
     raise InvalidAnalysis("套餐缺少固定月付或年付报价：" + plan)
   }
+  let conditions = billing_text(monthly.original)
+  let duration = conditions.replace_all(old="-", new=" ")
+  if [
+      "month commitment", "months commitment", "month contract", "months contract",
+      "minimum of twelve months", "minimum of six months", "six month minimum", "minimum term",
+      "半年承诺", "半年合约", "锁定半年", "最低订阅",
+    ].any(marker => duration.contains(marker)) {
+    raise InvalidAnalysis(
+      "逐月补位需要可自由取消的报价，当前存在最低订阅期限",
+    )
+  }
   if !monthly.per_seat ||
     !annual.per_seat ||
     !currency_eq(monthly.currency, annual.currency) {

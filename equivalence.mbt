@@ -534,7 +534,15 @@ pub fn compare_quote_snapshots(
 
 ///|
 fn describe_quote_change(change : QuoteChange) -> String {
-  let label = change.plan + (if change.annual { " 年付" } else { " 月付" })
+  let quote = change.after_quote.unwrap_or(change.before_quote.unwrap_or(""))
+  let cycle = if change.annual {
+    " 年付"
+  } else if has_semiannual_payment(billing_text(quote)) {
+    " 半年付"
+  } else {
+    " 月付"
+  }
+  let label = change.plan + cycle
   if change.before_year is Some(a) && change.after_year is Some(b) {
     return "\{label}：\{a} → \{b} 分/年"
   }

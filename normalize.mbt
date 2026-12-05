@@ -109,6 +109,15 @@ pub fn normalized_billed_annually(r : NormalizeResult) -> Bool {
 }
 
 ///|
+/// Number of months covered by one debit of a known fixed-price subscription.
+pub fn normalized_payment_months(r : NormalizeResult) -> Int32? {
+  match r {
+    Normalized(price) => Some(payment_months(price))
+    _ => None
+  }
+}
+
+///|
 pub fn normalize_reason(r : NormalizeResult) -> String {
   match r {
     NormalizeResult::CannotNormalize(reason) => reason
@@ -301,7 +310,15 @@ pub fn align_prices(a : String, b : String) -> AlignResult {
           "计费口径不同：一侧按席/按用户/按人计价，一侧不按人头计价",
         )
       } else {
-        AlignResult::Same
+        let (_, first_year) = subscription_cost(pa, 1)
+        let (_, second_year) = subscription_cost(pb, 1)
+        if first_year == second_year {
+          AlignResult::Same
+        } else {
+          AlignResult::Different(
+            "按原价计算全年金额分别为 \{first_year} 分与 \{second_year} 分",
+          )
+        }
       }
     (NormalizeResult::CannotNormalize(reason), _) =>
       AlignResult::CannotAlign("第一处价格无法归一化：" + reason)
@@ -311,6 +328,12 @@ pub fn align_prices(a : String, b : String) -> AlignResult {
 }
 
 ///|
+let annual_prepayment_notes : Array[String] = [
+  "minimum one-year paid upfront", "one-year paid upfront", "one year paid upfront",
+  "paid one year upfront", "paid upfront for one year", "全年预付", "全年预收",
+]
+
+///|
 /// 前置判定：返回 Some 表示结论已定（免费或明确拒绝），None 表示继续解析。
 /// 顺序有讲究：多档/定制/按量先于免费——"免费版 + Pro $20/月"这种
 /// 混写不能按免费算，也不能只取其中一个数，必须拒绝并让人拆分。
@@ -318,10 +341,14 @@ fn precheck(s : String) -> NormalizeResult? {
   let terms = billing_text(s)
   if s == "" {
     Some(CannotNormalize("空价格：无价格可归一化"))
-  } else if s.contains("；") ||
-    s.contains(";") ||
+  } else if terms
+    .replace_all(old="；", new=";")
+    .split(";")
+    .drop(1)
+    .any(note => !annual_prepayment_notes.contains(note.trim().to_owned())) ||
     s.contains("、") ||
-    s.contains(" or ") {
+    terms.contains(" or ") ||
+    terms.contains("任选") {
     // 顿号 、 与英文 or 也是档位分隔符：真实记录里 36 条用 、分隔多档
     //（如 Power BI APV-0206）、2 条用 or（如 Nansen APV-0978），
     // 只取第一档会静默丢掉其余档位，必须拒绝。
@@ -333,7 +360,10 @@ fn precheck(s : String) -> NormalizeResult? {
   } else if s.contains("价待询") ||
     s.contains("价格待询") ||
     s.contains("价未公布") ||
-    s.contains("金额待询") {
+    s.contains("金额待询") ||
+    ["no fixed price", "price tbc", "price to be confirmed"].any(flag => {
+      terms.contains(flag)
+    }) {
     Some(CannotNormalize("价格待确认：无固定金额"))
   } else if s.contains("按量") ||
     s.contains("tokens") ||
@@ -523,12 +553,26 @@ fn normalize_core(
   cur : Currency,
   allow_unmarked~ : Bool = false,
 ) -> NormalizeResult {
-  if has_minimum_seat_purchase(s) {
+  let terms = billing_text(s)
+  if has_minimum_seat_purchase(s) || has_maximum_seat_purchase(terms) {
     return CannotNormalize(
-      "报价有最低购席要求，当前模型无法核算此类合同",
+      "报价有最低购席要求或席位上限，当前模型无法核算此类合同",
     )
   }
-  let terms = billing_text(s)
+  if has_unpriced_obligation(terms) {
+    return CannotNormalize(
+      "报价还有未定的必付费用或基础订阅，无法核算首扣",
+    )
+  }
+  if ["per active user", "per monthly active user", "/active user"].any(flag => {
+      terms.contains(flag)
+    }) ||
+    has_period_unit(terms, [
+      "device", "devices", "workspace", "workspaces", "team", "teams", "site", "sites",
+      "project", "projects",
+    ]) {
+    return CannotNormalize("报价使用当前模型不支持的计价单位")
+  }
   if has_multi_year_term(terms) {
     return CannotNormalize(
       "报价明确为多年合约，当前模型无法按一年或灵活月付核算",
@@ -554,14 +598,18 @@ fn normalize_core(
         "不按半年", "不支持半年", "不支持按半年", "并非半年",
         "并非按半年", "不是半年", "不是按半年", "不每半年", "不每六个月",
         "无需按半年", "无须按半年", "无需每半年", "无须每半年",
-        "不必按半年", "无需每六个月", "未采用每半年",
+        "不必按半年", "无需每六个月", "未采用每半年", "不需要每半年",
       ].any(flag => terms.contains(flag))
+    ) ||
+    (
+      semiannual &&
+      semiannual_markers.any(marker => terms.contains("not " + marker))
     ) {
     return CannotNormalize(
       "付款周期不明确：报价否定了所列扣款周期",
     )
   }
-  let rate_terms = billing_text(amount_text)
+  let rate_terms = without_denied_commitment(billing_text(amount_text))
   let monthly = is_monthly_period(rate_terms)
   let annual_term = has_annual_term(rate_terms)
   let monthly_payment = has_monthly_payment(rate_terms)
@@ -639,6 +687,10 @@ fn normalize_core(
 ///|
 fn has_minimum_seat_purchase(raw : String) -> Bool {
   let text = billing_text(raw)
+  if text.contains("minimum of ") &&
+    has_period_unit(text, ["seat", "seats", "user", "users"]) {
+    return true
+  }
   if [
       "seat minimum", "seats minimum", "user minimum", "users minimum", "席起购",
       "人起购", "起购席位", "最低购席",
@@ -667,6 +719,49 @@ fn has_minimum_seat_purchase(raw : String) -> Bool {
     }
   }
   false
+}
+
+///|
+fn has_maximum_seat_purchase(terms : String) -> Bool {
+  [
+    "up to ", "no more than ", "maximum ", "capped at ", "最多", "最高", "限购",
+  ].any(marker => {
+    terms
+    .split(marker)
+    .drop(1)
+    .any(tail => {
+      let clause = String::from_array(
+        tail
+        .iter()
+        .take_while(c => !",.;)），。；".contains_char(c))
+        .to_array(),
+      )
+      [" seat", " user", " member", " license", "席", "用户"].any(unit => {
+        clause.contains(unit)
+      })
+    })
+  })
+}
+
+///|
+fn has_unpriced_obligation(terms : String) -> Bool {
+  let supplemental = [
+    "required", "mandatory", "must pay", "additional", "plus a", "另收", "必付",
+    "需另付", "需付", "compulsory", "另需购买",
+  ].any(flag => terms.contains(flag))
+  let separate_fee = [
+    " setup fee", " installation fee", " onboarding fee", " processing fee", " refundable deposit",
+    "service fee", "hardware rental", "support contract", "onboarding charge", "开通费",
+    "开户费", "安装费", "服务费", "押金", "客服服务",
+  ].any(fee => terms.contains(fee))
+  let included = [
+    "including all mandatory fees", "all fees included", "已含服务费", "含全部费用",
+  ].any(flag => terms.contains(flag))
+  (supplemental && separate_fee && !included) ||
+  [
+    "when bundled with a paid", "requires a paid base", "requires a separate paid",
+    "需另购基础", "需另订阅",
+  ].any(flag => terms.contains(flag))
 }
 
 ///|
@@ -754,9 +849,11 @@ fn positive_payment_clause(clause : StringView) -> StringView {
 
 ///|
 fn has_negated_cadence(text : String) -> Bool {
-  payment_clauses(text, prefix="not ").any(clause => {
+  payment_clauses(text, prefix="not ").any(raw => {
+    let clause = positive_payment_clause(raw)
     begins_payment_clause(clause, monthly_payment_phrases) ||
-    begins_payment_clause(clause, annual_payment_phrases)
+    begins_payment_clause(clause, annual_payment_phrases) ||
+    begins_payment_clause(clause, semiannual_markers)
   })
 }
 
@@ -778,9 +875,17 @@ fn has_joined_payment_cycles(text : String) -> Bool {
 
 ///|
 let semiannual_markers : Array[String] = [
-  "每半年统一扣款", "每半年扣款", "按半年扣款", "半年扣一次",
-  "半年一次结算", "每半年付一次", "每半年支付", "每六个月扣款",
-  "每六个月支付", "每6个月扣款", "每 6 个月扣款", "/半年",
+  "分两次等额扣款，每半年一次", "每半年实际收款一次", "每半年统一扣款",
+  "每半年扣款", "按半年扣款", "半年扣一次", "半年实际扣一次",
+  "每半年自动付款", "按6个月一个账期付款", "按六个月一个账期付款",
+  "一年扣两次", "半年一次结算", "每半年付一次", "每半年支付",
+  "每六个月扣款", "每六个月支付", "每六个月付费", "每6个月扣款",
+  "每 6 个月扣款", "预付半年", "按半年预付", "半年一付", "split into two equal semiannual payments",
+  "billed every six months", "charged once every six months", "charged every six months",
+  "paid every six months", "billed every 6 months", "paid twice a year", "paid half-yearly",
+  "collected at six-month intervals", "billed twice annually", "paid semiannually",
+  "paid semi-annually", "per six months", "/six months", "per 6 months", "/6 months",
+  "/半年",
 ]
 
 ///|
@@ -790,7 +895,7 @@ fn has_semiannual_payment(terms : String) -> Bool {
 
 ///|
 fn without_semiannual_markers(raw : String) -> String {
-  semiannual_markers.fold(init=raw, (text, marker) => {
+  semiannual_markers.fold(init=billing_text(raw), (text, marker) => {
     text.replace_all(old=marker, new=" ")
   })
 }
@@ -820,6 +925,7 @@ fn has_unsupported_billing(s : String) -> Bool {
     return true
   }
   [
+    "one-time fee", "one time fee", "four-week cycle", "four week cycle", "一次性费用",
     "every quarter", "per quarter", "/quarter", "/three months", "per three months",
     "every three months", "/3 months", "per 3 months", "every 3 months", "季付",
     "季度付", "按季计费", "按季度计费", "/季度", "每季扣款", "每季度扣款",
@@ -971,17 +1077,23 @@ fn has_annual_payment(text : String) -> Bool {
   }) ||
   [
     "按年计费", "按年扣款", "按年付款", "按年支付", "年付", "年缴",
-    "全年预付", "annual billing", "yearly billing", "annual prepaid", "annual, prepaid",
-    "annual paid upfront", "annual, paid upfront", "annual payment", "yearly payment",
+    "全年预付", "全年预收", "upfront payment for the full year", "one-year prepaid",
+    "annual billing", "yearly billing", "annual prepaid", "annual, prepaid", "annual paid upfront",
+    "annual, paid upfront", "annual payment", "yearly payment",
   ]
   .iter()
   .any(hint => text.contains(hint)) ||
-  [
-    "paid one year upfront", "one year paid upfront", "paid upfront for one year",
-    "prepaid for one year", "one year prepaid",
-  ]
+  (annual_prepayment_notes + ["prepaid for one year", "one year prepaid"])
   .iter()
   .any(hint => text.contains(hint) && !text.contains("not " + hint))
+}
+
+///|
+fn without_denied_commitment(text : String) -> String {
+  [
+    "no annual contract", "no annual commitment", "annual commitment not required",
+    "annual contract not required",
+  ].fold(init=text, (terms, flag) => terms.replace_all(old=flag, new=" "))
 }
 
 ///|
@@ -998,7 +1110,7 @@ fn payment_months(price : NormalizedPrice) -> Int32 {
 
 ///|
 fn monthly_annual_commitment(price : NormalizedPrice) -> Bool {
-  let text = billing_text(price.original)
+  let text = without_denied_commitment(billing_text(price.original))
   payment_months(price) == 1 &&
   has_monthly_payment(text) &&
   (is_yearly_period(text) || has_annual_term(text))
@@ -1046,7 +1158,9 @@ fn parse_amount_cents(
       _ =>
         if prefix >= 2 &&
           (prefix == 2 || !chars[prefix - 3].is_ascii_alphabetic()) &&
-          price_codes.contains(String::from_array(chars[prefix - 2:prefix + 1])) {
+          price_codes.contains(
+            String::from_array(chars[prefix - 2:prefix + 1]).to_upper(),
+          ) {
           currency_prefix = true
           prefix -= 2
         } else {
@@ -1107,7 +1221,7 @@ fn parse_amount_cents(
     word_end += 1
   }
   let suffix = String::from_array(chars[i:word_end])
-  let currency_suffix = price_codes.contains(suffix) ||
+  let currency_suffix = price_codes.contains(suffix.to_upper()) ||
     (i < n && ['$', '€', '£', '¥', '₹'].contains(chars[i]))
   if !currency_prefix && !currency_suffix && !(allow_unmarked && prefix == 0) {
     return -1
@@ -1205,7 +1319,8 @@ fn is_starting_quote(quote : String) -> Bool {
 ///|
 let first_term_markers : Array[String] = [
   "首月", "首年", "首期", "试用", "first month", "first year", "introductory",
-  "trial", "for the first ", "for first ", "during the first ",
+  "trial", "for the first ", "for first ", "during the first ", "仅前半年", "后续另议",
+  "renewal at market rate", "for six months", "for 6 months",
 ]
 
 ///|
